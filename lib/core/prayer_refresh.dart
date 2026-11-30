@@ -2,8 +2,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'android/android_notifications.dart';
 import 'mosque_time.dart';
+import 'notification_service.dart';
 import 'prayer_month.dart';
+import 'prayer_service.dart';
 import 'prayer_widget_sync.dart';
 import 'reminder_sync.dart';
 import 'siri_data_sync.dart';
@@ -84,6 +87,37 @@ abstract final class BackgroundRefreshLog {
 /// is there too. iOS gives it about 25 seconds. That engine exists once a scene
 /// has connected: a launch with no scene runs no Dart, so this doesn't run. The
 /// owner accepted that (see "UIScene lifecycle" in CLAUDE.md).
+///
+/// On Android it runs in an isolate of its own, every time (app in the
+/// background or closed), where main() never ran: [initBackgroundIsolate]
+/// first.
 @pragma('vm:entry-point')
-Future<void> onBackgroundPush(RemoteMessage message) =>
-    handlePushData(message.data, background: true);
+Future<void> onBackgroundPush(RemoteMessage message) async {
+  if (isAndroidApp && isPrayerRefresh(message.data)) {
+    await initBackgroundIsolate();
+  }
+  await handlePushData(message.data, background: true);
+}
+
+/// What main() sets up and the reminders need, for Android's background push
+/// isolate: the mosque's time zone, a read-only Supabase client and the
+/// notifications plugin. Each step is tried on its own; one that fails leaves
+/// the sync to fail safely (a failed fetch keeps what's scheduled).
+@visibleForTesting
+Future<void> Function() initBackgroundIsolate = () async {
+  try {
+    initMosqueTime();
+  } catch (_) {
+    /* the sync's own initMosqueTime() tries again */
+  }
+  try {
+    await PrayerService.initializeForBackground();
+  } catch (_) {
+    /* already set up in this isolate; or the fetch fails and keeps what's scheduled */
+  }
+  try {
+    await NotificationService.initialize();
+  } catch (_) {
+    /* scheduling then fails and keeps what's scheduled */
+  }
+};

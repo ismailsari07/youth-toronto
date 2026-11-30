@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/android/android_notifications.dart';
 import '../../core/donations/donation_funds.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/providers/content_provider.dart';
@@ -71,7 +72,7 @@ class DonateSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              l.donateSheetNote,
+              isAndroidApp ? l.androidDonateSheetNote : l.donateSheetNote,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13.5).c(context.colors.ink3),
             ),

@@ -1584,4 +1584,42 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get passwordChanged => 'Şifreniz değiştirildi.';
+
+  @override
+  String get androidChannelGeneral => 'Genel';
+
+  @override
+  String get androidExactAlarmTitle => 'Bildirimler tam vaktinde';
+
+  @override
+  String get androidExactAlarmReason =>
+      'Namaz bildirimleri tam ezan vaktinde gelir. Bunun için Android\'in alarmlar ve hatırlatıcılar iznine ihtiyacı var. Bu izin olmadan namaz bildirimi planlanmaz, çünkü geç gelebilirler.';
+
+  @override
+  String get androidExactAlarmSteps =>
+      'Sonraki ekranda “Alarm ve hatırlatıcı ayarlamaya izin ver” seçeneğini açın, sonra uygulamaya dönün.';
+
+  @override
+  String get androidExactAlarmOffNote =>
+      'Pape Mosque için alarmlar ve hatırlatıcılar kapalı, bu yüzden namaz bildirimi planlanmadı.';
+
+  @override
+  String get androidExactAlarmAllow => 'İzin ver';
+
+  @override
+  String get androidRemindersDeniedNote =>
+      'Pape Mosque bildirimleri Android ayarlarında kapalı, bu yüzden hatırlatıcılar gösterilemiyor.';
+
+  @override
+  String get androidOpenSettings => 'Ayarları aç';
+
+  @override
+  String get androidPushDenied => 'Bildirimler Android ayarlarında kapalı';
+
+  @override
+  String get androidPushDeniedDetail =>
+      'Açmak için ayarlarda Pape Mosque bildirimlerine gidin.';
+
+  @override
+  String get androidDonateSheetNote => 'Web sitemiz tarayıcıda açılır';
 }

@@ -1618,4 +1618,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get passwordChanged => 'Votre mot de passe a été modifié.';
+
+  @override
+  String get androidChannelGeneral => 'Général';
+
+  @override
+  String get androidExactAlarmTitle => 'Des notifications à l\'heure';
+
+  @override
+  String get androidExactAlarmReason =>
+      'Les notifications de prière arrivent exactement à l\'heure de l\'adhan. Pour cela, Android a besoin de votre autorisation pour les alarmes et rappels. Sans elle, aucune notification de prière n\'est programmée, car elle pourrait arriver en retard.';
+
+  @override
+  String get androidExactAlarmSteps =>
+      'À l\'écran suivant, activez « Autoriser la configuration d\'alarmes et de rappels », puis revenez à l\'application.';
+
+  @override
+  String get androidExactAlarmOffNote =>
+      'Les alarmes et rappels sont désactivés pour Pape Mosque : aucune notification de prière n\'est programmée.';
+
+  @override
+  String get androidExactAlarmAllow => 'Autoriser';
+
+  @override
+  String get androidRemindersDeniedNote =>
+      'Les notifications de Pape Mosque sont désactivées dans les paramètres d\'Android : les rappels ne peuvent pas s\'afficher.';
+
+  @override
+  String get androidOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get androidPushDenied =>
+      'Les notifications sont désactivées dans les paramètres';
+
+  @override
+  String get androidPushDeniedDetail =>
+      'Pour les activer, ouvrez les notifications de Pape Mosque dans les paramètres.';
+
+  @override
+  String get androidDonateSheetNote =>
+      'Ouvre notre site web dans votre navigateur';
 }

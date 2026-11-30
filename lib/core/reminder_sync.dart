@@ -4,6 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/l10n.dart';
 import '../shared/formatters.dart';
+import 'android/android_notifications.dart';
 import 'feature_flags.dart';
 import 'models.dart';
 import 'mosque_time.dart';
@@ -72,7 +73,12 @@ class ReminderSync {
       await prefs.remove(_retiredTimingKey);
       final prayers = prefs.getStringList(_prayersKey);
       return ReminderSettings(
-        enabled: prefs.getBool(_enabledKey) ?? await permissionGranted() == true,
+        // Android: off until the member turns them on in the sheet, which
+        // explains the exact-alarm permission first. Otherwise reminders
+        // would start by themselves on Android 12 and 13 (both permissions
+        // granted by default there) but not on 14+.
+        enabled: prefs.getBool(_enabledKey) ??
+            (!isAndroidApp && await permissionGranted() == true),
         prayers: prayers == null
             ? ReminderSettings.allPrayers
             : prayers.where(ReminderSettings.allPrayers.contains).toSet(),
@@ -157,9 +163,12 @@ class ReminderSync {
       // Notification text is fixed when scheduled, so it is written in the
       // language the app shows now; changing language re-runs this sync.
       final l = await currentAppLocalizations();
-      final sound = settings.soundWith(
-        athanBundled: await NotificationSounds.athanBundled(),
-      );
+      // Android: always the system's default sound (no athan, no choice).
+      final sound = isAndroidApp
+          ? ReminderSound.standard
+          : settings.soundWith(
+              athanBundled: await NotificationSounds.athanBundled(),
+            );
       // No rows at all is real too: everything pending is cleared. The
       // notice moves with every run, so someone who opens the app regularly
       // never sees it.

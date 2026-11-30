@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthChangeEvent;
 
+import 'core/android/android_notifications.dart';
 import 'core/auth_service.dart';
 import 'core/content/content_repository.dart';
 import 'core/donations/donation_funds.dart';
@@ -60,7 +61,7 @@ void main() async {
     // Reminders are optional — never let them stop the app from opening.
     debugPrint('Notification init failed: $e');
   }
-  // Push (iOS only): Firebase, iOS's current answer and the saved choices,
+  // Push (iOS and Android): Firebase, the OS's current answer and the saved choices,
   // so Settings and the event page show the right state on the first frame.
   final pushPlatform = await PushPlatform.start();
   var pushPermission = PushPermission.unsupported;
@@ -174,6 +175,9 @@ class _MytAppState extends ConsumerState<MytApp> {
   /// or at the first resume after a background launch. Runs once.
   void _firstForeground() {
     if (widget.startedInBackground) PushPromptStore.countLaunch();
+    // Android's notification channels, named in the app's language, before
+    // any push or reminder needs them.
+    refreshAndroidChannels();
     _syncSchedules();
     // The panel's content: at every launch, and on resume once it's
     // 15 minutes old. In the background; screens keep what they show.

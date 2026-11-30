@@ -495,5 +495,16 @@
   "newPasswordSubtitle": "Yeni şifrenizi seçin. Bu telefonda giriş yapmış olarak kalırsınız.",
   "newPassword": "Yeni şifre",
   "savePassword": "Şifreyi kaydet",
-  "passwordChanged": "Şifreniz değiştirildi."
+  "passwordChanged": "Şifreniz değiştirildi.",
+  "androidChannelGeneral": "Genel",
+  "androidExactAlarmTitle": "Bildirimler tam vaktinde",
+  "androidExactAlarmReason": "Namaz bildirimleri tam ezan vaktinde gelir. Bunun için Android'in alarmlar ve hatırlatıcılar iznine ihtiyacı var. Bu izin olmadan namaz bildirimi planlanmaz, çünkü geç gelebilirler.",
+  "androidExactAlarmSteps": "Sonraki ekranda “Alarm ve hatırlatıcı ayarlamaya izin ver” seçeneğini açın, sonra uygulamaya dönün.",
+  "androidExactAlarmOffNote": "Pape Mosque için alarmlar ve hatırlatıcılar kapalı, bu yüzden namaz bildirimi planlanmadı.",
+  "androidExactAlarmAllow": "İzin ver",
+  "androidRemindersDeniedNote": "Pape Mosque bildirimleri Android ayarlarında kapalı, bu yüzden hatırlatıcılar gösterilemiyor.",
+  "androidOpenSettings": "Ayarları aç",
+  "androidPushDenied": "Bildirimler Android ayarlarında kapalı",
+  "androidPushDeniedDetail": "Açmak için ayarlarda Pape Mosque bildirimlerine gidin.",
+  "androidDonateSheetNote": "Web sitemiz tarayıcıda açılır"
 }

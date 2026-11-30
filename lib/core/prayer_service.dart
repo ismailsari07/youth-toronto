@@ -12,6 +12,22 @@ class PrayerService {
     await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   }
 
+  /// Android's background push isolate, where main() never ran: a client
+  /// that reads only public rows (prayer_cache). No stored session and no
+  /// token refresh, so it can never rotate the signed-in member's refresh
+  /// token under the app's own isolate (that would sign them out).
+  static Future<void> initializeForBackground() async {
+    await Supabase.initialize(
+      url: supabaseUrl,
+      anonKey: supabaseAnonKey,
+      authOptions: const FlutterAuthClientOptions(
+        localStorage: EmptyLocalStorage(),
+        autoRefreshToken: false,
+        detectSessionInUri: false,
+      ),
+    );
+  }
+
   /// Today's row on the mosque's (Toronto) calendar, or null if missing.
   static Future<PrayerCachePayload?> fetchTodayPrayer() async {
     try {

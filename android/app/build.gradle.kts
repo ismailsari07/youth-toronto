@@ -5,6 +5,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push needs the Firebase Android app's google-services.json (Firebase console,
+// app ca.papemosque.app). Without it the app still builds and push stays off
+// (PushPlatform.start() returns the unsupported platform), as on iOS without
+// GoogleService-Info.plist.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "ca.papemosque.app"
     compileSdk = flutter.compileSdkVersion
@@ -21,11 +29,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "ca.papemosque.app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Android 7.0. Decided for the first Play release; Flutter 3.38's default too.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

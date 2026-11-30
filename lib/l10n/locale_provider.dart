@@ -2,6 +2,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/android/android_notifications.dart';
 import '../core/prayer_widget_sync.dart';
 import '../core/reminder_sync.dart';
 import 'l10n.dart';
@@ -23,7 +24,9 @@ class LocaleOverride extends Notifier<Locale?> {
     state = locale;
     await LocaleStore.save(locale);
     // Reminders already scheduled carry their text, and the widget its
-    // prayer names; re-create both in the new language.
+    // prayer names; re-create both in the new language. Android's channel
+    // names too.
+    refreshAndroidChannels();
     ReminderSync.sync();
     PrayerWidgetSync.sync();
   }

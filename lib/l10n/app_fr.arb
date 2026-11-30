@@ -495,5 +495,16 @@
   "newPasswordSubtitle": "Choisissez un nouveau mot de passe. Votre session reste ouverte sur ce téléphone.",
   "newPassword": "Nouveau mot de passe",
   "savePassword": "Enregistrer le mot de passe",
-  "passwordChanged": "Votre mot de passe a été modifié."
+  "passwordChanged": "Votre mot de passe a été modifié.",
+  "androidChannelGeneral": "Général",
+  "androidExactAlarmTitle": "Des notifications à l'heure",
+  "androidExactAlarmReason": "Les notifications de prière arrivent exactement à l'heure de l'adhan. Pour cela, Android a besoin de votre autorisation pour les alarmes et rappels. Sans elle, aucune notification de prière n'est programmée, car elle pourrait arriver en retard.",
+  "androidExactAlarmSteps": "À l'écran suivant, activez « Autoriser la configuration d'alarmes et de rappels », puis revenez à l'application.",
+  "androidExactAlarmOffNote": "Les alarmes et rappels sont désactivés pour Pape Mosque : aucune notification de prière n'est programmée.",
+  "androidExactAlarmAllow": "Autoriser",
+  "androidRemindersDeniedNote": "Les notifications de Pape Mosque sont désactivées dans les paramètres d'Android : les rappels ne peuvent pas s'afficher.",
+  "androidOpenSettings": "Ouvrir les paramètres",
+  "androidPushDenied": "Les notifications sont désactivées dans les paramètres",
+  "androidPushDeniedDetail": "Pour les activer, ouvrez les notifications de Pape Mosque dans les paramètres.",
+  "androidDonateSheetNote": "Ouvre notre site web dans votre navigateur"
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -477,6 +478,9 @@ void main() {
     });
 
     test('no saved choice: on only if iOS already allows notifications', () async {
+      // iOS behaviour (Android: off until turned on, default sound only).
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       addTearDown(() => ReminderSync.permissionGranted = NotificationService.notificationsAllowed);
       for (final (granted, on) in [(true, true), (false, false), (null, false)]) {
         SharedPreferences.setMockInitialValues({});

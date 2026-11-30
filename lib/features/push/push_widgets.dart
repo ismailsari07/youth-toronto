@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/android/android_notifications.dart';
 import '../../core/push/push_sync.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/providers/push_provider.dart';
@@ -41,13 +42,13 @@ class PushDeniedCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l.pushDenied,
+                  isAndroidApp ? l.androidPushDenied : l.pushDenied,
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)
                       .c(context.colors.ink),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l.pushDeniedDetail,
+                  isAndroidApp ? l.androidPushDeniedDetail : l.pushDeniedDetail,
                   style: AppText.caption.c(context.colors.ink2),
                 ),
                 const SizedBox(height: 10),
@@ -58,7 +59,7 @@ class PushDeniedCard extends ConsumerWidget {
                   // pill was 1.02:1 against it.
                   child: IntrinsicWidth(
                     child: PrimaryButton(
-                      label: l.pushOpenSettings,
+                      label: isAndroidApp ? l.androidOpenSettings : l.pushOpenSettings,
                       height: 36,
                       onTap: () =>
                           ref.read(pushProvider.notifier).openSystemSettings(),
@@ -103,14 +104,14 @@ class EventNotifyCard extends ConsumerWidget {
       row = AppListRow(
         icon: AppIcons.bellOff,
         title: l.eventNotify,
-        subtitle: l.pushDenied,
+        subtitle: isAndroidApp ? l.androidPushDenied : l.pushDenied,
         subtitleStyle: warn,
         trailing: Pressable(
           onTap: () => ref.read(pushProvider.notifier).openSystemSettings(),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
             child: Text(
-              l.pushOpenSettings,
+              isAndroidApp ? l.androidOpenSettings : l.pushOpenSettings,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)
                   .c(context.colors.green),
             ),

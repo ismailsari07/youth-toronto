@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../android/android_notifications.dart';
 import 'device_identity.dart';
 
 /// What the push RPCs can answer besides success (pape-admin migration
@@ -70,7 +71,8 @@ class DevicePayload {
   final bool events;
   final bool announcements;
 
-  static const platform = 'ios';
+  /// `push_devices.platform`: the sender treats both alike (FCM).
+  static String get platform => isAndroidApp ? 'android' : 'ios';
 
   /// SHA-256 of the payload and the install id (a new identity must
   /// register even when nothing else changed). Never the secret.

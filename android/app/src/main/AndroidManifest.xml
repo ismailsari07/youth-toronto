@@ -1,10 +1,27 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Android 13+: asked from the push pre-prompt or the prayer-notifications sheet. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
-        android:maxSdkVersion="32"/>
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <!-- Prayer notifications fire exactly at the athan. Asked from the reminders
+         sheet after an explanation (granted by default on Android 12 and 13,
+         off by default for new installs on 14+). Never USE_EXACT_ALARM: Google Play keeps it for alarm
+         clocks and calendars. Without it nothing is scheduled, never late. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- flutter_local_notifications puts the pending reminders back after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- flutter_secure_storage 11 declares these for its biometric option,
+         which the app never uses. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
+    <!-- No Android backup: flutter_secure_storage's keys (push identity, the
+         pending Apple name) live in the Keystore, which a backup doesn't carry,
+         so a restored copy couldn't be read; and nothing personal leaves the
+         phone that way. A reinstall registers as a new device. -->
     <application
         android:label="Pape Mosque"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -29,6 +46,35 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Prayer reminders (flutter_local_notifications 21): the first shows a
+             scheduled notification, the second schedules them again after a reboot
+             or an app update, from the plugin's own copy of what was scheduled
+             (real prayer_cache rows only). A time-zone or clock change needs
+             nothing: each alarm is an absolute instant on Toronto's clock. -->
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- Pushes shown by Android itself (app in the background or closed):
+             the app's monochrome icon, its green, and the "general" channel when
+             the sender names none (the app creates every channel; see
+             AndroidChannels in lib/core/android/android_notifications.dart). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="general" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

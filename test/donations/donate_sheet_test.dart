@@ -60,7 +60,7 @@ void main() {
     final all = tester.getTopLeft(find.text('All donation options')).dy;
     expect(zekat, lessThan(sadaka));
     expect(sadaka, lessThan(all));
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('with no funds only All donation options shows', (tester) async {
     await open(tester, const []);

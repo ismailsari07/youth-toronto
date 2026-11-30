@@ -1009,5 +1009,18 @@
   "newPasswordSubtitle": "Choose a new password. You'll stay signed in on this phone.",
   "newPassword": "New password",
   "savePassword": "Save password",
-  "passwordChanged": "Your password has been changed."
+  "passwordChanged": "Your password has been changed.",
+  "androidChannelGeneral": "General",
+  "@androidChannelGeneral": {"description": "Android notification channel for broadcasts and messages the sender doesn't file under events or announcements."},
+  "androidExactAlarmTitle": "Notifications right on time",
+  "@androidExactAlarmTitle": {"description": "Android only: title of the sheet explaining the exact-alarm permission before Android's settings page opens."},
+  "androidExactAlarmReason": "Prayer notifications arrive exactly at the athan. For that, Android needs your permission for alarms and reminders. Without it, no prayer notifications are scheduled, because they could arrive late.",
+  "androidExactAlarmSteps": "On the next screen, turn on “Allow setting alarms and reminders”, then come back to the app.",
+  "androidExactAlarmOffNote": "Alarms and reminders are off for Pape Mosque, so no prayer notifications are scheduled.",
+  "androidExactAlarmAllow": "Allow",
+  "androidRemindersDeniedNote": "Notifications for Pape Mosque are turned off in Android settings, so reminders can't appear.",
+  "androidOpenSettings": "Open settings",
+  "androidPushDenied": "Notifications are off in Android settings",
+  "androidPushDeniedDetail": "To turn them on, open Pape Mosque's notifications in settings.",
+  "androidDonateSheetNote": "Opens our website in your browser"
 }

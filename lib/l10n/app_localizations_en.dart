@@ -1598,4 +1598,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordChanged => 'Your password has been changed.';
+
+  @override
+  String get androidChannelGeneral => 'General';
+
+  @override
+  String get androidExactAlarmTitle => 'Notifications right on time';
+
+  @override
+  String get androidExactAlarmReason =>
+      'Prayer notifications arrive exactly at the athan. For that, Android needs your permission for alarms and reminders. Without it, no prayer notifications are scheduled, because they could arrive late.';
+
+  @override
+  String get androidExactAlarmSteps =>
+      'On the next screen, turn on “Allow setting alarms and reminders”, then come back to the app.';
+
+  @override
+  String get androidExactAlarmOffNote =>
+      'Alarms and reminders are off for Pape Mosque, so no prayer notifications are scheduled.';
+
+  @override
+  String get androidExactAlarmAllow => 'Allow';
+
+  @override
+  String get androidRemindersDeniedNote =>
+      'Notifications for Pape Mosque are turned off in Android settings, so reminders can\'t appear.';
+
+  @override
+  String get androidOpenSettings => 'Open settings';
+
+  @override
+  String get androidPushDenied => 'Notifications are off in Android settings';
+
+  @override
+  String get androidPushDeniedDetail =>
+      'To turn them on, open Pape Mosque\'s notifications in settings.';
+
+  @override
+  String get androidDonateSheetNote => 'Opens our website in your browser';
 }

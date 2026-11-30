@@ -76,7 +76,7 @@ void main() {
       expect(find.text(l.remindersPrayers), findsOneWidget);
       expect(remindersSummary(l, const ReminderSettings()), l.remindersSummaryAthan);
       expect(find.textContaining(RegExp('5 (min|dakika|dk)')), findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   }
 
   test('nothing in the app or in Siri still knows the old option', () {

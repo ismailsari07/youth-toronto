@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -5,6 +6,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../android/android_notifications.dart';
+import '../notification_service.dart';
 import '../prayer_refresh.dart';
 import 'push_prompt.dart';
 
@@ -38,16 +41,20 @@ abstract class PushPlatform {
   /// This app's page in the iOS Settings app.
   Future<void> openSystemSettings();
 
-  /// Starts Firebase on iOS; anywhere else (or if it fails) push is off.
-  /// Android has no Firebase configuration yet, on purpose.
+  /// Starts Firebase on iOS and Android; anywhere else (or if it fails, e.g.
+  /// an Android build without google-services.json) push is off.
   static Future<PushPlatform> start() async {
-    if (kIsWeb || !Platform.isIOS) return const UnsupportedPushPlatform();
+    if (kIsWeb || !(Platform.isIOS || Platform.isAndroid)) {
+      return const UnsupportedPushPlatform();
+    }
     try {
       await Firebase.initializeApp();
+      // Silent prayer_refresh pushes while the app is in the background
+      // (Android: also while it's closed, in an isolate of its own).
+      FirebaseMessaging.onBackgroundMessage(onBackgroundPush);
+      if (Platform.isAndroid) return AndroidPushPlatform();
       // The system banner while the app is open; tapping it arrives on
       // [opened] like any other tap. No badge anywhere.
-      // Silent prayer_refresh pushes while the app is in the background.
-      FirebaseMessaging.onBackgroundMessage(onBackgroundPush);
       await FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
         alert: true,
@@ -123,6 +130,95 @@ class FirebasePushPlatform implements PushPlatform {
     } catch (_) {
       /* Settings didn't open; nothing else to do */
     }
+  }
+}
+
+/// Android (since the first Play release). What differs from iOS:
+/// - Permission: Android 13+'s dialog, shared with the reminders
+///   ([AndroidNotifications]); "not determined" is "never asked by us".
+/// - Token: no APNs step, getToken() works at once (retried briefly offline).
+/// - While the app is open Android shows nothing for a push, so the app
+///   shows it ([NotificationService.showPush]) in its kind's channel; taps on
+///   those arrive on [opened] too, and one that launched the app on
+///   [initialOpen].
+/// - Settings: the app's notification page in Android's settings.
+class AndroidPushPlatform extends FirebasePushPlatform {
+  AndroidPushPlatform() {
+    FirebaseMessaging.onMessage.listen(_showInForeground);
+  }
+
+  static PushPermission _map(AndroidNotificationState s) => switch (s) {
+    AndroidNotificationState.allowed => PushPermission.authorized,
+    AndroidNotificationState.notAsked => PushPermission.notDetermined,
+    AndroidNotificationState.blocked => PushPermission.denied,
+  };
+
+  static void _showInForeground(RemoteMessage m) {
+    final n = m.notification;
+    if (n == null) return; // data only (prayer_refresh): nothing to show
+    NotificationService.showPush(
+      title: n.title,
+      body: n.body,
+      data: m.data,
+      channelId: n.android?.channelId,
+    );
+  }
+
+  @override
+  Future<PushPermission> status() async =>
+      _map(await AndroidNotifications.state());
+
+  @override
+  Future<PushPermission> request() async =>
+      _map(await AndroidNotifications.request());
+
+  @override
+  Future<String?> token() async {
+    for (final seconds in const [0, 2, 4]) {
+      if (seconds > 0) await Future<void>.delayed(Duration(seconds: seconds));
+      try {
+        final token = await _messaging.getToken();
+        if (token != null) return token;
+      } catch (_) {
+        /* offline or Play services busy: try again */
+      }
+    }
+    debugPrint('Push: no FCM token yet');
+    return null;
+  }
+
+  @override
+  Stream<Map<String, dynamic>> get opened => _merge(
+    FirebaseMessaging.onMessageOpenedApp.map((m) => m.data),
+    NotificationService.pushTaps,
+  );
+
+  @override
+  Future<Map<String, dynamic>?> initialOpen() async =>
+      (await _messaging.getInitialMessage())?.data ??
+      await NotificationService.launchPushData();
+
+  @override
+  Future<void> openSystemSettings() =>
+      AndroidNotifications.openNotificationSettings();
+
+  static Stream<T> _merge<T>(Stream<T> a, Stream<T> b) {
+    late final StreamController<T> controller;
+    final subs = <StreamSubscription<T>>[];
+    controller = StreamController<T>.broadcast(
+      onListen: () {
+        subs
+          ..add(a.listen(controller.add))
+          ..add(b.listen(controller.add));
+      },
+      onCancel: () {
+        for (final s in subs) {
+          s.cancel();
+        }
+        subs.clear();
+      },
+    );
+    return controller.stream;
   }
 }
 

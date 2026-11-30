@@ -2721,6 +2721,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your password has been changed.'**
   String get passwordChanged;
+
+  /// Android notification channel for broadcasts and messages the sender doesn't file under events or announcements.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get androidChannelGeneral;
+
+  /// Android only: title of the sheet explaining the exact-alarm permission before Android's settings page opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications right on time'**
+  String get androidExactAlarmTitle;
+
+  /// No description provided for @androidExactAlarmReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer notifications arrive exactly at the athan. For that, Android needs your permission for alarms and reminders. Without it, no prayer notifications are scheduled, because they could arrive late.'**
+  String get androidExactAlarmReason;
+
+  /// No description provided for @androidExactAlarmSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'On the next screen, turn on “Allow setting alarms and reminders”, then come back to the app.'**
+  String get androidExactAlarmSteps;
+
+  /// No description provided for @androidExactAlarmOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms and reminders are off for Pape Mosque, so no prayer notifications are scheduled.'**
+  String get androidExactAlarmOffNote;
+
+  /// No description provided for @androidExactAlarmAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get androidExactAlarmAllow;
+
+  /// No description provided for @androidRemindersDeniedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications for Pape Mosque are turned off in Android settings, so reminders can\'t appear.'**
+  String get androidRemindersDeniedNote;
+
+  /// No description provided for @androidOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get androidOpenSettings;
+
+  /// No description provided for @androidPushDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in Android settings'**
+  String get androidPushDenied;
+
+  /// No description provided for @androidPushDeniedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'To turn them on, open Pape Mosque\'s notifications in settings.'**
+  String get androidPushDeniedDetail;
+
+  /// No description provided for @androidDonateSheetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens our website in your browser'**
+  String get androidDonateSheetNote;
 }
 
 class _AppLocalizationsDelegate

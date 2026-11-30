@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,6 +144,9 @@ void main() {
     }
 
     test('first launch: athan times from the same rows, other choices kept', () async {
+      // iOS behaviour (Android: off until turned on, default sound only).
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
       SharedPreferences.setMockInitialValues(old);
       fetchResult = [_today(), _day(1)];
       expect(await ReminderSync.sync(), isTrue);

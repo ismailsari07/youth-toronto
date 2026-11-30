@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/android/android_notifications.dart';
 import '../../../core/notification_service.dart';
 import '../../../core/notification_sounds.dart';
 import '../../../core/reminder_settings.dart';
@@ -19,6 +20,7 @@ import '../../../ui/components/app_controls.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_sheet.dart';
 import '../../../ui/components/motion.dart';
+import 'exact_alarm_sheet.dart';
 
 /// The one place prayer notifications are set: opened by the Prayer home's
 /// bell and by the summary rows on Prayer, Profile and Settings. All read
@@ -66,6 +68,11 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
   /// iOS's answer: false only once notifications are refused or switched
   /// off; null where it can't be told.
   bool? _allowed;
+
+  /// Android: whether notifications can show, and whether alarms are exact.
+  /// Null until read. Reminders need both.
+  AndroidNotificationState? _androidNotifications;
+  bool? _exactAlarms;
   late final AppLifecycleListener _lifecycle;
 
   /// The sound being previewed, until it ends or is stopped.
@@ -89,6 +96,17 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
   }
 
   Future<void> _checkPermission() async {
+    if (isAndroidApp) {
+      final notifications = await AndroidNotifications.state();
+      final exact = await AndroidNotifications.exactAlarmsAllowed();
+      if (mounted) {
+        setState(() {
+          _androidNotifications = notifications;
+          _exactAlarms = exact;
+        });
+      }
+      return;
+    }
     final allowed = await NotificationService.notificationsAllowed();
     if (mounted) setState(() => _allowed = allowed);
   }
@@ -100,6 +118,14 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
     // The sync asks for permission first when turning on, so check after.
     await _settings.setEnabled(on);
     await _checkPermission();
+    // Android: notifications allowed but alarms not exact. Explain, then
+    // open Android's switch; until it's on nothing is scheduled.
+    if (on &&
+        mounted &&
+        _androidNotifications == AndroidNotificationState.allowed &&
+        _exactAlarms == false) {
+      await showExactAlarmSheet(context);
+    }
   }
 
   Future<void> _togglePreview(ReminderSound sound) async {
@@ -120,6 +146,7 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
   }
 
   Future<void> _openSettings() async {
+    if (isAndroidApp) return AndroidNotifications.openNotificationSettings();
     try {
       // UIApplication.openSettingsURLString: the app's own Settings page.
       await launchUrl(Uri.parse('app-settings:'));
@@ -135,7 +162,14 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
     final settings = async.valueOrNull ?? const ReminderSettings();
     final ready = async.hasValue;
     final off = !settings.enabled;
-    final blocked = settings.active && _allowed == false;
+    final android = isAndroidApp;
+    final notificationsOff = android
+        ? _androidNotifications != null &&
+            _androidNotifications != AndroidNotificationState.allowed
+        : _allowed == false;
+    // Android: notifications on but alarms not exact.
+    final notExact = android && !notificationsOff && _exactAlarms == false;
+    final blocked = settings.active && (notificationsOff || notExact);
     final athanBundled = ref.watch(athanBundledProvider).valueOrNull ?? false;
     final sound = settings.soundWith(athanBundled: athanBundled);
 
@@ -199,7 +233,21 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
                             ? Padding(
                                 key: const ValueKey('blocked'),
                                 padding: const EdgeInsets.only(top: 14),
-                                child: _BlockedNote(onOpenSettings: _openSettings),
+                                child: notExact
+                                    ? _BlockedNote(
+                                        note: l.androidExactAlarmOffNote,
+                                        action: l.androidExactAlarmAllow,
+                                        onTap: () => showExactAlarmSheet(context),
+                                      )
+                                    : _BlockedNote(
+                                        note: android
+                                            ? l.androidRemindersDeniedNote
+                                            : l.remindersDeniedNote,
+                                        action: android
+                                            ? l.androidOpenSettings
+                                            : l.openSettings,
+                                        onTap: _openSettings,
+                                      ),
                               )
                             : const SizedBox(
                                 key: ValueKey('ok'),
@@ -226,30 +274,33 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: AppSpace.cardGapWide),
-                      _Section(
-                        title: l.notificationSound,
-                        off: off,
-                        rows: [
-                          for (final (i, s) in [
-                            if (athanBundled) ReminderSound.athan,
-                            ReminderSound.standard,
-                            ReminderSound.silent,
-                          ].indexed)
-                            _ChoiceRow(
-                              divided: i > 0,
-                              title: _soundName(l, s),
-                              selected: s == sound,
-                              onTap: () => _settings.setSound(s),
-                              preview: s == ReminderSound.silent
-                                  ? null
-                                  : _PreviewButton(
-                                      playing: _playing == s,
-                                      onTap: () => _togglePreview(s),
-                                    ),
-                            ),
-                        ],
-                      ),
+                      // Android: the system's default sound, no choice.
+                      if (!android) ...[
+                        const SizedBox(height: AppSpace.cardGapWide),
+                        _Section(
+                          title: l.notificationSound,
+                          off: off,
+                          rows: [
+                            for (final (i, s) in [
+                              if (athanBundled) ReminderSound.athan,
+                              ReminderSound.standard,
+                              ReminderSound.silent,
+                            ].indexed)
+                              _ChoiceRow(
+                                divided: i > 0,
+                                title: _soundName(l, s),
+                                selected: s == sound,
+                                onTap: () => _settings.setSound(s),
+                                preview: s == ReminderSound.silent
+                                    ? null
+                                    : _PreviewButton(
+                                        playing: _playing == s,
+                                        onTap: () => _togglePreview(s),
+                                      ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -368,22 +419,27 @@ class _PreviewButton extends StatelessWidget {
 }
 
 class _BlockedNote extends StatelessWidget {
-  const _BlockedNote({required this.onOpenSettings});
+  const _BlockedNote({
+    required this.note,
+    required this.action,
+    required this.onTap,
+  });
 
-  final VoidCallback onOpenSettings;
+  final String note;
+  final String action;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l.remindersDeniedNote,
+          note,
           style: const TextStyle(fontSize: 13.5, height: 1.45).c(context.colors.ink2),
         ),
         const SizedBox(height: 12),
-        GhostButton(label: l.openSettings, onTap: onOpenSettings),
+        GhostButton(label: action, onTap: onTap),
       ],
     );
   }

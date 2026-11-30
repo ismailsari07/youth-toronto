@@ -97,7 +97,7 @@ void main() {
             ),
         isTrue,
       );
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('where push does not run, no push switches', (tester) async {
       await pump(
@@ -180,7 +180,18 @@ void main() {
       expect(find.text('Notifications are off in iPhone Settings'), findsOneWidget);
       expect(find.text('Open Settings'), findsOneWidget);
       expect(find.byType(AppSwitch), findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('denied on Android: Android settings, never iPhone', (tester) async {
+      await pump(
+        tester,
+        const EventNotifyCard(eventId: eventId),
+        permission: PushPermission.denied,
+      );
+      expect(find.text('Notifications are off in Android settings'), findsOneWidget);
+      expect(find.text('Open settings'), findsOneWidget);
+      expect(find.textContaining('iPhone'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('hidden where push does not run', (tester) async {
       await pump(

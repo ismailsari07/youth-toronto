@@ -54,8 +54,8 @@ the website in Safari (`LaunchMode.externalApplication`); never add a form or a 
 
 ## Push notifications (since 1.0.8)
 
-FCM, iOS only (no Android Firebase config on purpose; `PushPlatform.start()` returns the unsupported
-platform elsewhere, and every push UI hides itself). The server side (`push_devices`, the sender) lives in
+FCM, iOS and Android (Android since 1.4.1, see "Android"; `PushPlatform.start()` returns the unsupported
+platform elsewhere, or on an Android build without `google-services.json`, and every push UI hides itself). The server side (`push_devices`, the sender) lives in
 pape-admin (§3 `push_devices`, §5). Code: `lib/core/push/`, `lib/shared/providers/push_provider.dart`,
 `lib/features/push/`.
 
@@ -315,6 +315,31 @@ English "4:55 PM", Turkish "16:55" (morning "05:43"), French "16 h 55" (no-break
 `clockText` in `lib/shared/formatters.dart`, behind `prayerClockText` and `eventTime`; the widget and Siri get its text from
 Flutter. Display only: instants and scheduling never read it (`test/l10n/clock_format_test.dart`, DST days included).
 `french_layout_test.dart` fails on a 12-hour or colon time on any French screen. Free text from the panel isn't converted.
+
+## Android (since 1.4.1, branch `feature/android`)
+
+Google Play, package `ca.papemosque.app`, minSdk 24, targetSdk 36 (Flutter 3.38's), version and build number shared with iOS.
+Android-only strings are one block at the end of each ARB file, every key prefixed `android` (keeps merges with other branches
+small). `flutter test` runs as Android by default: a test of iOS behaviour pins `TargetPlatform.iOS`. Code: `lib/core/android/`.
+
+- Push: `AndroidPushPlatform` (`push_platform.dart`). Firebase Android app + `android/app/google-services.json` (committed, like
+  iOS's plist; the Gradle plugin is applied only when the file exists). `register_device` sends `platform: android`. Android 13+'s
+  permission is shared with the reminders (`AndroidNotifications`); Android never says "not asked", so the app remembers asking.
+  Android shows nothing for a push while the app is open, so `NotificationService.showPush` does, in the push's channel; taps on
+  those (also from a closed app, `launchPushData`) route like any push. Channels, created by the app in its language: `events`,
+  `announcements` (also news), `general` (broadcasts, tests, and the manifest's Firebase default), `prayer_reminders`. The sender
+  should name them (`android.notification.channel_id`, pape-admin). Small icon `@drawable/ic_stat_notify` (crescent and star,
+  `tool/gen_android_notification_icon.py`). The background handler runs in its own isolate on Android: `initBackgroundIsolate`
+  sets up time zones, a read-only Supabase client (no session, no token refresh: it must never rotate the member's refresh token)
+  and the plugin. No Android backup (`allowBackup=false`): the Keystore keys don't travel, so a restored secure storage couldn't be read.
+- Prayer reminders: `SCHEDULE_EXACT_ALARM` on every version (owner, never `USE_EXACT_ALARM`: Play keeps it for alarm clocks and
+  calendars). Asked only from the reminders sheet, after `ExactAlarmSheet` explains it. Refused: nothing is scheduled at all, never
+  an inexact (late) reminder; the plugin itself throws rather than fall back. `notificationsAllowed()` needs both permissions.
+  Default sound only (no athan, no sound choice; the sheet hides it). No saved choice = off on Android (otherwise 12 and 13 would
+  start them alone, 14+ not). The manifest's `ScheduledNotificationReceiver` and `ScheduledNotificationBootReceiver` show them and
+  put them back after a reboot or update (a missing receiver is silent: `test/android/android_manifest_test.dart`). Time-zone or
+  clock changes need nothing: each alarm is an absolute instant on Toronto's clock. `cancelAll()` on Android clears only what's
+  pending (clearing delivered ones would empty the tray of pushes).
 
 ## Release checklist
 

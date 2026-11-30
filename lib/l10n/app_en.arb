@@ -1022,5 +1022,7 @@
   "androidOpenSettings": "Open settings",
   "androidPushDenied": "Notifications are off in Android settings",
   "androidPushDeniedDetail": "To turn them on, open Pape Mosque's notifications in settings.",
-  "androidDonateSheetNote": "Opens our website in your browser"
+  "androidDonateSheetNote": "Opens our website in your browser",
+  "androidErrorDeleteAppleAccount": "This account was made with Apple. Apple must confirm its deletion, and that only works on an iPhone: delete it in the app on an iPhone, or contact the mosque.",
+  "androidResetCodeNote": "No email after a few minutes? Check your junk folder and the address. Made your account with Apple on an iPhone? Enter its email here: the code lets you set a password for this phone."
 }

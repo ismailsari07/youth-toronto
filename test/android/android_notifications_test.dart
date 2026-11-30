@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myt_flutter/core/android/android_notifications.dart';
+import 'package:myt_flutter/core/auth_service.dart';
 import 'package:myt_flutter/core/models.dart';
 import 'package:myt_flutter/core/mosque_time.dart';
 import 'package:myt_flutter/core/notification_service.dart';
@@ -359,5 +360,13 @@ void main() {
         expect(tester.takeException(), isNull);
       }, variant: android);
     }
+  });
+
+  test('deleting an Apple-made account on Android says why it needs an iPhone', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(
+      authErrorText(l, (kind: AuthFailure.appleOnlyOnIphone, serverMessage: null)),
+      l.androidErrorDeleteAppleAccount,
+    );
   });
 }

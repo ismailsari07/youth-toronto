@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -30,6 +31,9 @@ enum AuthFailure {
   appleRevokeFailed,
   /// delete-account needs a fresh Apple code (handled inside deleteAccount).
   appleReauthRequired,
+  /// Android: the account has a Sign in with Apple identity, and only an
+  /// iPhone can confirm with Apple before it is deleted.
+  appleOnlyOnIphone,
   unexpected,
 }
 
@@ -123,18 +127,26 @@ class AuthService {
     return null;
   }
 
-  /// Native Google sign-in (iOS). The client IDs come from Info.plist
-  /// (GIDClientID, GIDServerClientID). A fresh nonce per sign-in, as for
-  /// Apple: initialize() only stores it, so calling it each time is fine.
+  /// Native Google sign-in: Google's sheet on iOS, Credential Manager's on
+  /// Android. Client IDs from social_auth.dart (they take precedence over
+  /// any plist). A fresh nonce per sign-in, as for Apple: initialize() only
+  /// stores it on both platforms, so calling it each time is fine.
   static Future<AuthError?> signInWithGoogle() async {
     final rawNonce = generateRawNonce();
     final String? idToken;
     try {
       final google = GoogleSignIn.instance;
-      await google.initialize(nonce: hashNonce(rawNonce));
+      await google.initialize(
+        clientId: appleSignInSupported ? kGoogleIosClientId : null,
+        serverClientId: kGoogleWebClientId,
+        nonce: hashNonce(rawNonce),
+      );
       final account = await google.authenticate();
       idToken = account.authentication.idToken;
     } on GoogleSignInException catch (e) {
+      // The code only (never the account): tells a setup error (client ID,
+      // SHA-1) from a closed sheet when checking on a phone.
+      debugPrint('Google sign-in: ${e.code.name}');
       return _providerError(e.code == GoogleSignInExceptionCode.canceled);
     } catch (_) {
       return _providerError(false);
@@ -241,6 +253,11 @@ class AuthService {
   static Future<AuthError?> deleteAccount() async {
     final google = _usedGoogle;
     var error = await _invokeDelete(null);
+    // Android has no Sign in with Apple, so an account with an Apple
+    // identity (made on an iPhone) can't confirm with Apple here.
+    if (error?.kind == AuthFailure.appleReauthRequired && !appleSignInSupported) {
+      return (kind: AuthFailure.appleOnlyOnIphone, serverMessage: null);
+    }
     if (error?.kind == AuthFailure.appleReauthRequired) {
       final String code;
       try {

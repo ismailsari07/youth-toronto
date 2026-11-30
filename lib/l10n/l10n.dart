@@ -111,6 +111,7 @@ String authErrorText(AppLocalizations l, AuthError error) =>
       AuthFailure.appleMismatch => l.errorAppleMismatch,
       AuthFailure.appleRevokeFailed => l.errorAppleRevokeFailed,
       AuthFailure.appleReauthRequired => l.errorDeleteFailed,
+      AuthFailure.appleOnlyOnIphone => l.androidErrorDeleteAppleAccount,
       AuthFailure.unexpected =>
         l.localeName == 'en' ? error.serverMessage ?? l.errorUnexpected
             : l.errorUnexpected,

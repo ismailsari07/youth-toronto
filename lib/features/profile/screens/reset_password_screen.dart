@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth_service.dart';
 import '../../../core/email_auth.dart';
+import '../../../core/social_auth.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../theme/app_icon.dart';
@@ -204,7 +205,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     }),
                   ),
                   const SizedBox(height: 18),
-                  AuthNote(l.resetCodeNote),
+                  AuthNote(
+                    appleSignInSupported ? l.resetCodeNote : l.androidResetCodeNote,
+                  ),
                 ],
               ],
             ),

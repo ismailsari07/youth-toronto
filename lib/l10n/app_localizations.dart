@@ -2787,6 +2787,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens our website in your browser'**
   String get androidDonateSheetNote;
+
+  /// No description provided for @androidErrorDeleteAppleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was made with Apple. Apple must confirm its deletion, and that only works on an iPhone: delete it in the app on an iPhone, or contact the mosque.'**
+  String get androidErrorDeleteAppleAccount;
+
+  /// No description provided for @androidResetCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No email after a few minutes? Check your junk folder and the address. Made your account with Apple on an iPhone? Enter its email here: the code lets you set a password for this phone.'**
+  String get androidResetCodeNote;
 }
 
 class _AppLocalizationsDelegate

@@ -5,14 +5,49 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'feature_flags.dart';
+
 /// Sign in with Apple / Google helpers that need no network (since 1.1.0).
 /// The sign-in calls themselves are in AuthService.
 
-/// Native Apple and Google sign-in exist only in the iOS app (no Android
-/// Google config on purpose, as with push). Tests flip it with
+/// Native sign-in. Tests flip the platform with
 /// debugDefaultTargetPlatformOverride.
-bool get socialSignInSupported =>
+///
+/// Apple: iOS only (hidden on Android, decided for the first Play release).
+bool get appleSignInSupported =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+/// Google: iOS and Android (since 1.4.1), once [kGoogleSignInEnabled] and
+/// this platform's client IDs are set ([googleClientIdsReady]).
+bool get googleSignInSupported =>
+    kGoogleSignInEnabled &&
+    !kIsWeb &&
+    switch (defaultTargetPlatform) {
+      TargetPlatform.iOS => googleClientIdsReady(ios: true),
+      TargetPlatform.android => googleClientIdsReady(ios: false),
+      _ => false,
+    };
+
+/// Any native sign-in button on this platform (the "or" line needs one).
+bool get socialSignInSupported => appleSignInSupported || googleSignInSupported;
+
+/// Google Cloud project `pape-mosquee` (the Firebase project too), OAuth
+/// clients. Not secrets. The Web client is the server client on both
+/// platforms: Android's ID tokens are issued to it, and Supabase's Google
+/// provider lists it with the iOS client. The Android client has no ID in
+/// the app: Google matches the package name and signing key's SHA-1.
+const kGoogleWebClientId = '';
+const kGoogleIosClientId = '';
+
+/// Both IDs a platform needs: the Web client everywhere, the iOS client on
+/// iOS (also in Info.plist's URL types, reversed: test/auth/google_config_test.dart).
+bool googleClientIdsReady({
+  required bool ios,
+  String web = kGoogleWebClientId,
+  String iosClient = kGoogleIosClientId,
+}) =>
+    web.endsWith('.apps.googleusercontent.com') &&
+    (!ios || iosClient.endsWith('.apps.googleusercontent.com'));
 
 /// A fresh random nonce for one sign-in: Apple and Google get its SHA-256
 /// ([hashNonce]), Supabase the raw value, and Supabase checks they match.

@@ -1,60 +1,67 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
-import '../../../core/feature_flags.dart';
 import '../../../core/social_auth.dart';
 import '../../../l10n/l10n.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../ui/components/motion.dart';
 
-/// "Continue with Apple" (over "Continue with Google" once
-/// [kGoogleSignInEnabled]), then an "or" line before the email form, on the
-/// sign-in and sign-up screens (since 1.1.0). Apple comes first and at
-/// least as prominent (App Review 4.8): both are full width, the same
-/// height and shape. iOS only; nothing elsewhere.
+/// The native sign-in buttons, then an "or" line before the email form, on
+/// the sign-in and sign-up screens. iOS: "Continue with Apple" over
+/// "Continue with Google"; Apple first and at least as prominent (App Review
+/// 4.8): both full width, the same height and shape. Android (since 1.4.1):
+/// Google only, no Apple. Nothing on other platforms.
 class SocialSignInButtons extends StatelessWidget {
   const SocialSignInButtons({
     super.key,
     required this.onApple,
     required this.onGoogle,
-    this.showGoogle = kGoogleSignInEnabled,
+    this.showGoogle,
   });
 
   /// Null while a sign-in is running.
   final VoidCallback? onApple;
   final VoidCallback? onGoogle;
 
-  /// [kGoogleSignInEnabled]; a parameter only so tests can check the pair.
-  final bool showGoogle;
+  /// [googleSignInSupported] unless set; a parameter only so tests can show
+  /// the button without real client IDs.
+  final bool? showGoogle;
 
   static const height = 50.0;
 
   @override
   Widget build(BuildContext context) {
-    if (!socialSignInSupported) return const SizedBox.shrink();
+    final showApple = appleSignInSupported;
+    final google = showGoogle ?? googleSignInSupported;
+    final platformOk = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android);
+    if (!platformOk || (!showApple && !google)) return const SizedBox.shrink();
     final l = context.l10n;
     final dark = context.colors.brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Apple's own button: black on light, white on dark (HIG).
-        Opacity(
-          opacity: onApple == null ? 0.5 : 1,
-          child: SignInWithAppleButton(
-            key: const Key('apple-sign-in'),
-            text: l.continueWithApple,
-            height: height,
-            style: dark
-                ? SignInWithAppleButtonStyle.white
-                : SignInWithAppleButtonStyle.black,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            onPressed: onApple,
+        if (showApple)
+          Opacity(
+            opacity: onApple == null ? 0.5 : 1,
+            child: SignInWithAppleButton(
+              key: const Key('apple-sign-in'),
+              text: l.continueWithApple,
+              height: height,
+              style: dark
+                  ? SignInWithAppleButtonStyle.white
+                  : SignInWithAppleButtonStyle.black,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              onPressed: onApple,
+            ),
           ),
-        ),
-        if (showGoogle) ...[
-          const SizedBox(height: 12),
+        if (google) ...[
+          if (showApple) const SizedBox(height: 12),
           _GoogleButton(label: l.continueWithGoogle, onTap: onGoogle),
         ],
         const SizedBox(height: 24),

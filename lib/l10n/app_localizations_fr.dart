@@ -1658,4 +1658,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get androidDonateSheetNote =>
       'Ouvre notre site web dans votre navigateur';
+
+  @override
+  String get androidErrorDeleteAppleAccount =>
+      'Ce compte a été créé avec Apple. Apple doit confirmer sa suppression, ce qui ne fonctionne que sur un iPhone : supprimez-le dans l\'application sur un iPhone, ou communiquez avec la mosquée.';
+
+  @override
+  String get androidResetCodeNote =>
+      'Aucun courriel après quelques minutes? Vérifiez vos courriels indésirables et l\'adresse. Compte créé avec Apple sur un iPhone? Entrez son adresse ici : le code vous permet de choisir un mot de passe pour ce téléphone.';
 }

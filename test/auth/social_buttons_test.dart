@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myt_flutter/core/feature_flags.dart';
+import 'package:myt_flutter/core/social_auth.dart';
 import 'package:myt_flutter/features/profile/screens/sign_in_screen.dart';
 import 'package:myt_flutter/features/profile/screens/sign_up_screen.dart';
 import 'package:myt_flutter/features/profile/widgets/social_sign_in_buttons.dart';
@@ -62,8 +63,15 @@ void main() {
 
   final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
 
-  test('1.1.0 ships Apple only', () {
-    expect(kGoogleSignInEnabled, isFalse);
+  test('Google is on, but hidden until its client IDs are in the app', () {
+    expect(kGoogleSignInEnabled, isTrue);
+    const web = '123-abc.apps.googleusercontent.com';
+    const ios = '123-def.apps.googleusercontent.com';
+    expect(googleClientIdsReady(ios: false, web: '', iosClient: ''), isFalse);
+    expect(googleClientIdsReady(ios: false, web: web, iosClient: ''), isTrue);
+    expect(googleClientIdsReady(ios: true, web: web, iosClient: ''), isFalse);
+    expect(googleClientIdsReady(ios: true, web: web, iosClient: ios), isTrue);
+    expect(googleClientIdsReady(ios: true, web: 'oops', iosClient: ios), isFalse);
   });
 
   group('on iOS', () {
@@ -125,7 +133,7 @@ void main() {
           lessThan(tester.getTopLeft(find.text('Full name')).dy));
     }, variant: iOS);
 
-    // For the day kGoogleSignInEnabled is turned on (App Review 4.8).
+    // Once the client IDs are in (App Review 4.8).
     testWidgets('with Google on: Apple first, the same size, both tappable',
         (tester) async {
       final taps = <String>[];
@@ -149,13 +157,44 @@ void main() {
     }, variant: iOS);
   });
 
-  testWidgets('hidden on other platforms', (tester) async {
+  group('on Android', () {
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+    testWidgets('Google only: never Apple', (tester) async {
+      var taps = 0;
+      await pump(tester, buttons(onApple: () {}, onGoogle: () => taps++, showGoogle: true));
+      expect(apple, findsNothing);
+      expect(find.text('Continue with Apple'), findsNothing);
+      expect(google, findsOneWidget);
+      expect(tester.getRect(google).height, SocialSignInButtons.height);
+      expect(find.text('or'), findsOneWidget);
+      await tester.tap(google);
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+    }, variant: android);
+
+    testWidgets('without client IDs: nothing, not even the "or" line', (tester) async {
+      await pump(tester, buttons(onApple: () {}, onGoogle: () {}));
+      expect(apple, findsNothing);
+      expect(google, findsNothing);
+      expect(find.text('or'), findsNothing);
+      await pump(tester, const SignInScreen());
+      expect(apple, findsNothing);
+      expect(find.text('Email'), findsOneWidget);
+    }, variant: android);
+
+    testWidgets('sign-in and sign-up screens: no Apple', (tester) async {
+      await pump(tester, const SignInScreen());
+      expect(apple, findsNothing);
+      await pump(tester, const SignUpScreen());
+      expect(apple, findsNothing);
+    }, variant: android);
+  });
+
+  testWidgets('nothing on other platforms', (tester) async {
     await pump(tester, buttons(onApple: () {}, onGoogle: () {}, showGoogle: true));
     expect(apple, findsNothing);
     expect(google, findsNothing);
     expect(find.text('or'), findsNothing);
-    await pump(tester, const SignInScreen());
-    expect(apple, findsNothing);
-    expect(find.text('Email'), findsOneWidget);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 }

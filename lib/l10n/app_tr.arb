@@ -506,5 +506,7 @@
   "androidOpenSettings": "Ayarları aç",
   "androidPushDenied": "Bildirimler Android ayarlarında kapalı",
   "androidPushDeniedDetail": "Açmak için ayarlarda Pape Mosque bildirimlerine gidin.",
-  "androidDonateSheetNote": "Web sitemiz tarayıcıda açılır"
+  "androidDonateSheetNote": "Web sitemiz tarayıcıda açılır",
+  "androidErrorDeleteAppleAccount": "Bu hesap Apple ile açıldı. Silinmesini Apple'ın onaylaması gerekir ve bu yalnızca iPhone'da yapılabilir: hesabı bir iPhone'daki uygulamadan silin veya camiyle iletişime geçin.",
+  "androidResetCodeNote": "Birkaç dakikada e-posta gelmezse gereksiz klasörüne ve adrese bakın. Hesabınızı iPhone'da Apple ile mi açtınız? Hesabın e-postasını buraya girin: kodla bu telefon için bir şifre belirleyebilirsiniz."
 }

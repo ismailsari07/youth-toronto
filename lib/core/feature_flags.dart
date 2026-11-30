@@ -6,9 +6,9 @@
 /// the reminders sheet and the reminder rows are hidden.
 const bool kPrayerRemindersEnabled = true;
 
-/// Sign in with Google is postponed (1.1.0 ships Apple only). The code
-/// stays (AuthService.signInWithGoogle, the button in
-/// SocialSignInButtons); while false the button is hidden. To turn it on:
-/// set this to true and add GIDClientID, GIDServerClientID and the reversed
-/// iOS client ID URL scheme to ios/Runner/Info.plist (see CLAUDE.md).
-const bool kGoogleSignInEnabled = false;
+/// Sign in with Google, on iOS and Android (since 1.4.1; 1.1.0–1.4.0 shipped
+/// Apple only). The button also needs the platform's OAuth client IDs
+/// (kGoogleWebClientId, kGoogleIosClientId in social_auth.dart, and the
+/// reversed iOS client ID as a URL scheme in ios/Runner/Info.plist): until
+/// they're filled in it stays hidden, so this can be on before they exist.
+const bool kGoogleSignInEnabled = true;

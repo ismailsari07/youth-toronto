@@ -1622,4 +1622,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get androidDonateSheetNote => 'Web sitemiz tarayıcıda açılır';
+
+  @override
+  String get androidErrorDeleteAppleAccount =>
+      'Bu hesap Apple ile açıldı. Silinmesini Apple\'ın onaylaması gerekir ve bu yalnızca iPhone\'da yapılabilir: hesabı bir iPhone\'daki uygulamadan silin veya camiyle iletişime geçin.';
+
+  @override
+  String get androidResetCodeNote =>
+      'Birkaç dakikada e-posta gelmezse gereksiz klasörüne ve adrese bakın. Hesabınızı iPhone\'da Apple ile mi açtınız? Hesabın e-postasını buraya girin: kodla bu telefon için bir şifre belirleyebilirsiniz.';
 }

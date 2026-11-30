@@ -1636,4 +1636,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get androidDonateSheetNote => 'Opens our website in your browser';
+
+  @override
+  String get androidErrorDeleteAppleAccount =>
+      'This account was made with Apple. Apple must confirm its deletion, and that only works on an iPhone: delete it in the app on an iPhone, or contact the mosque.';
+
+  @override
+  String get androidResetCodeNote =>
+      'No email after a few minutes? Check your junk folder and the address. Made your account with Apple on an iPhone? Enter its email here: the code lets you set a password for this phone.';
 }

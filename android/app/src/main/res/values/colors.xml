@@ -2,4 +2,8 @@
 <resources>
     <!-- The app's green (AppColors.green, light): tints the notification icon. -->
     <color name="notification_accent">#0E7550</color>
+    <!-- The artwork's own off-white (App Store icon). -->
+    <color name="ic_launcher_background">#FDFBF7</color>
+    <!-- The app's ground (AppColors.ground), behind the launch screen. -->
+    <color name="launch_ground">#EEF1EF</color>
 </resources>

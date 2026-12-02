@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/app_icon.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
 
 /// An announcement's optional photo. The panel stores one JPEG per
@@ -297,7 +298,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
     final alt = widget.altText?.trim();
     final fade = (1 - _drag.abs() / 400).clamp(0.0, 1.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: statusBarOver(Brightness.dark),
       child: Material(
         color: Colors.black.withValues(alpha: fade),
         child: Stack(

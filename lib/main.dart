@@ -41,6 +41,11 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _silencePdfViewerLogs();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Android: draw under the status and navigation bars on every version, as
+  // Android 15+ requires anyway (targetSdk 36). Bar styles: statusBarOver().
+  if (isAndroidApp) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
   // Prayer times and reminders run on Toronto time; load the zone data first.
   try {
     initMosqueTime();

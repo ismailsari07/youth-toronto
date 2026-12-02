@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/news/mosque_news.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_icon.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
 import 'announcement_photo.dart';
 
@@ -130,7 +131,7 @@ class _NewsViewerState extends State<NewsViewer> {
     final l = context.l10n;
     final many = widget.photos.length > 1;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: statusBarOver(Brightness.dark),
       child: Material(
         color: Colors.black,
         child: Stack(

@@ -82,12 +82,28 @@ ThemeData _theme(AppColors c, AppShadows shadows) => ThemeData(
       ),
     );
 
-/// Status-bar icons for a screen whose top is [background]'s brightness:
+/// System-bar icons for a screen whose top is [background]'s brightness:
 /// light icons over the dark hero, and on the ground in dark mode.
-SystemUiOverlayStyle statusBarOver(Brightness background) =>
-    background == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
+///
+/// Android (edge-to-edge, since 1.4.1): both bars transparent with no scrim,
+/// so the app's ground runs under them, as on iOS; the navigation bar's icons
+/// follow the same brightness (Android reads them from the region at the
+/// bottom of the screen, which is the ground or the tab bar). Flutter's stock
+/// light and dark overlay styles would paint an opaque black navigation bar.
+SystemUiOverlayStyle statusBarOver(Brightness background) {
+  final icons = background == Brightness.dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarIconBrightness: icons,
+    // iOS: the brightness of what's behind the bar.
+    statusBarBrightness: background,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarColor: const Color(0x00000000),
+    systemNavigationBarDividerColor: const Color(0x00000000),
+    systemNavigationBarIconBrightness: icons,
+    systemNavigationBarContrastEnforced: false,
+  );
+}
 
 /// Spec §0: the top 59px is reserved, but never less than the device's own
 /// safe-area inset (notch devices report more).

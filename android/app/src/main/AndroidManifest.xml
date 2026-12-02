@@ -13,7 +13,10 @@
          which the app never uses. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
-    <!-- No Android backup: flutter_secure_storage's keys (push identity, the
+    <!-- enableOnBackInvokedCallback: Android's predictive back (13+; the default
+         from targetSdk 36): the back gesture previews going home at a tab root,
+         and inside the app pops with the app's own slide (PopScope still works).
+         No Android backup: flutter_secure_storage's keys (push identity, the
          pending Apple name) live in the Keystore, which a backup doesn't carry,
          so a restored copy couldn't be read; and nothing personal leaves the
          phone that way. A reinstall registers as a new device. -->
@@ -22,6 +25,7 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

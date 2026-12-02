@@ -43,7 +43,7 @@ The button shows only when `kGoogleSignInEnabled` is true **and** the platform's
    that address first (pape-admin CLAUDE.md §5).
 3. Nothing in URL Configuration: the native flow uses no redirect.
 
-## In the app (I do this once I have the two IDs)
+## In the app (done 2026-12-02)
 
 - `kGoogleWebClientId` and `kGoogleIosClientId` in `lib/core/social_auth.dart`.
 - iOS: the reversed iOS client ID as a URL scheme in `ios/Runner/Info.plist` (`CFBundleURLTypes`);

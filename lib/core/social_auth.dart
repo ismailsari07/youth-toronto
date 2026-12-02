@@ -36,8 +36,10 @@ bool get socialSignInSupported => appleSignInSupported || googleSignInSupported;
 /// platforms: Android's ID tokens are issued to it, and Supabase's Google
 /// provider lists it with the iOS client. The Android client has no ID in
 /// the app: Google matches the package name and signing key's SHA-1.
-const kGoogleWebClientId = '';
-const kGoogleIosClientId = '';
+const kGoogleWebClientId =
+    '379471055519-vk2903sbegsnr2vsmo41lvf6i4mjk5q6.apps.googleusercontent.com';
+const kGoogleIosClientId =
+    '379471055519-r9i4jfkt7914gpogu6od8daa3tuj2li4.apps.googleusercontent.com';
 
 /// Both IDs a platform needs: the Web client everywhere, the iOS client on
 /// iOS (also in Info.plist's URL types, reversed: test/auth/google_config_test.dart).

@@ -75,12 +75,19 @@ void main() {
   });
 
   group('on iOS', () {
-    testWidgets('Apple only: no Google button', (tester) async {
+    testWidgets('with the client IDs in: Apple over Google, the same size', (tester) async {
       await pump(tester, buttons(onApple: () {}, onGoogle: () {}));
       expect(find.text('Continue with Apple'), findsOneWidget);
-      expect(google, findsNothing);
-      expect(find.text('Continue with Google'), findsNothing);
+      expect(find.text('Continue with Google'), findsOneWidget);
       expect(tester.getRect(apple).height, SocialSignInButtons.height);
+      expect(tester.getRect(apple).size, tester.getRect(google).size);
+      expect(tester.getRect(apple).top, lessThan(tester.getRect(google).top));
+    }, variant: iOS);
+
+    testWidgets('Google off: Apple alone', (tester) async {
+      await pump(tester, buttons(onApple: () {}, onGoogle: () {}, showGoogle: false));
+      expect(apple, findsOneWidget);
+      expect(google, findsNothing);
     }, variant: iOS);
 
     testWidgets('Apple tap reaches the handler; disabled while busy',
@@ -117,19 +124,19 @@ void main() {
       expect(find.text('ou'), findsOneWidget);
     }, variant: iOS);
 
-    testWidgets('sign-in screen: Apple above the email form, no Google',
+    testWidgets('sign-in screen: Apple, then Google, above the email form',
         (tester) async {
       await pump(tester, const SignInScreen());
-      expect(google, findsNothing);
-      expect(tester.getRect(apple).bottom,
+      expect(tester.getRect(apple).bottom, lessThan(tester.getRect(google).top));
+      expect(tester.getRect(google).bottom,
           lessThan(tester.getTopLeft(find.text('Email')).dy));
     }, variant: iOS);
 
-    testWidgets('sign-up screen: Apple above the form, no Google',
+    testWidgets('sign-up screen: Apple, then Google, above the form',
         (tester) async {
       await pump(tester, const SignUpScreen());
-      expect(google, findsNothing);
-      expect(tester.getRect(apple).bottom,
+      expect(tester.getRect(apple).bottom, lessThan(tester.getRect(google).top));
+      expect(tester.getRect(google).bottom,
           lessThan(tester.getTopLeft(find.text('Full name')).dy));
     }, variant: iOS);
 
@@ -173,21 +180,21 @@ void main() {
       expect(taps, 1);
     }, variant: android);
 
-    testWidgets('without client IDs: nothing, not even the "or" line', (tester) async {
-      await pump(tester, buttons(onApple: () {}, onGoogle: () {}));
+    testWidgets('Google off: nothing, not even the "or" line', (tester) async {
+      await pump(tester, buttons(onApple: () {}, onGoogle: () {}, showGoogle: false));
       expect(apple, findsNothing);
       expect(google, findsNothing);
       expect(find.text('or'), findsNothing);
-      await pump(tester, const SignInScreen());
-      expect(apple, findsNothing);
-      expect(find.text('Email'), findsOneWidget);
     }, variant: android);
 
-    testWidgets('sign-in and sign-up screens: no Apple', (tester) async {
+    testWidgets('sign-in and sign-up screens: Google above the form, no Apple', (tester) async {
       await pump(tester, const SignInScreen());
       expect(apple, findsNothing);
+      expect(tester.getRect(google).bottom,
+          lessThan(tester.getTopLeft(find.text('Email')).dy));
       await pump(tester, const SignUpScreen());
       expect(apple, findsNothing);
+      expect(google, findsOneWidget);
     }, variant: android);
   });
 

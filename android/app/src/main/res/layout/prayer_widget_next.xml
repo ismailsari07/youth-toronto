@@ -12,7 +12,8 @@
         style="@style/PrayerWidget.Label"
         android:text="@string/widget_preview_label" />
 
-    <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+    <!-- A spacer. Widgets allow only some view classes: no View or Space. -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
 
     <TextView
         android:id="@+id/widget_name"
@@ -23,7 +24,8 @@
         android:id="@+id/widget_countdown"
         style="@style/PrayerWidget.Countdown" />
 
-    <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+    <!-- A spacer. Widgets allow only some view classes: no View or Space. -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
 
     <TextView
         android:id="@+id/widget_athan"

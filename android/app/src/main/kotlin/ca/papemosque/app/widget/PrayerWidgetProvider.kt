@@ -75,7 +75,8 @@ abstract class PrayerWidgetProvider : AppWidgetProvider() {
         scheduleRefresh(context, PrayerWidgetModel.nextChangeAt(now, data), exact)
     }
 
-    private fun views(context: Context, state: WidgetState, now: Long, exact: Boolean): RemoteViews {
+    /** Also used by the debug-only WidgetPreviewActivity (src/debug). */
+    internal fun views(context: Context, state: WidgetState, now: Long, exact: Boolean): RemoteViews {
         val v = RemoteViews(context.packageName, layout)
         v.setOnClickPendingIntent(R.id.widget_root, openPrayerTab(context))
         when (state) {
@@ -83,6 +84,8 @@ abstract class PrayerWidgetProvider : AppWidgetProvider() {
                 v.setViewVisibility(R.id.widget_ready, View.GONE)
                 v.setViewVisibility(R.id.widget_missing, View.VISIBLE)
                 v.setTextViewText(R.id.widget_open_app, WidgetText.openApp(state.locale))
+                // Never the layout's placeholder rows: no data, no times.
+                if (showsDay) v.setViewVisibility(R.id.widget_day, View.GONE)
             }
             is WidgetState.Ready -> {
                 v.setViewVisibility(R.id.widget_missing, View.GONE)
@@ -102,7 +105,10 @@ abstract class PrayerWidgetProvider : AppWidgetProvider() {
                     v.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime(), null, false)
                     v.setViewVisibility(R.id.widget_countdown, View.GONE)
                 }
-                if (showsDay) drawDay(v, state)
+                if (showsDay) {
+                    v.setViewVisibility(R.id.widget_day, View.VISIBLE)
+                    drawDay(v, state)
+                }
             }
         }
         return v

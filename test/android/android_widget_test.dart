@@ -136,5 +136,26 @@ void main() {
         }
       }
     });
+
+    test('widget layouts use only view classes Android widgets may inflate', () {
+      // RemoteViews refuses anything else ("Can't load widget"), even a plain
+      // View or Space spacer.
+      const allowed = {
+        'FrameLayout', 'LinearLayout', 'RelativeLayout', 'GridLayout', 'TextView', 'ImageView',
+        'ImageButton', 'Button', 'Chronometer', 'ProgressBar', 'AnalogClock', 'ViewFlipper',
+        'ListView', 'GridView', 'StackView', 'AdapterViewFlipper', 'ViewStub', 'include', 'merge',
+      };
+      final layouts = Directory('android/app/src/main/res/layout')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.split('/').last.startsWith('prayer_widget'));
+      expect(layouts, isNotEmpty);
+      for (final f in layouts) {
+        final tags = RegExp(r'<([A-Za-z][\w.]*)').allMatches(f.readAsStringSync()).map((m) => m[1]!);
+        for (final tag in tags) {
+          expect(allowed, contains(tag), reason: '${f.path}: <$tag>');
+        }
+      }
+    });
   });
 }

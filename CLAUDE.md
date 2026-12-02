@@ -353,6 +353,16 @@ small). `flutter test` runs as Android by default: a test of iOS behaviour pins 
   the redraw at the athan stops it, and a late inexact redraw would show a negative count. Without them: athan and iqamah, no
   countdown. A tap opens `papemosque:///prayer` with an explicit intent (`flutter_deeplinking_enabled`, no intent-filter, so no
   other app can open the scheme). Picker texts: `res/values{,-tr,-fr}/widget_strings.xml`. No lock-screen widgets on Android.
+- Look (1.4.1): icon option A (owner, 2026-12-02): the App Store artwork fills the 72 dp a launcher shows; adaptive foreground,
+  themed monochrome layer, legacy icons and the Play listing icon (`android/play/icon-512.png`) all come from
+  `tool/gen_android_icons.py`. Splash on the app's ground (`launch_ground`, light/dark): Android 12+ shows the launcher icon,
+  7-11 the iOS launch tile. Edge-to-edge on every version (`main.dart`); `statusBarOver()` gives transparent bars with no scrim,
+  icons following the background (never Flutter's stock light/dark styles: they paint a black navigation bar;
+  `test/android/android_ui_test.dart`). Predictive back on (`enableOnBackInvokedCallback`); in-app pops keep the iOS-style slide
+  (`AppPageTransitionsBuilder`, the owner's "same push on every device"); Flutter's predictive builder would replace it with a
+  Material fade. Pull-to-refresh: `RefreshIndicator` on Android, the iOS control on iOS (`RefreshableList`).
+- Emulator screenshots without network: `tool/android_screens/main.dart` (sample data, real screens; `--es route
+  /prayer|/sheet|/registration`). Debug builds also have `WidgetPreviewActivity` for the widgets.
 
 ## Release checklist
 

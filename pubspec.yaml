@@ -59,6 +59,9 @@ dependencies:
   uuid: ^4.6.0
   sign_in_with_apple: ^7.0.1
   google_sign_in: ^7.2.0
+  # Android home-screen widget (since 1.4.1): data store + update broadcast.
+  # iOS keeps its own App Group channel (AppDelegate), home_widget is unused there.
+  home_widget: 0.10.0
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next prayer: label, name, countdown, athan, iqamah. As the iOS widget's
+     NextPrayerView. Shared by both sizes through <include>. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_ready"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/widget_label"
+        style="@style/PrayerWidget.Label"
+        android:text="@string/widget_preview_label" />
+
+    <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/widget_name"
+        style="@style/PrayerWidget.Name"
+        android:text="@string/widget_preview_name" />
+
+    <Chronometer
+        android:id="@+id/widget_countdown"
+        style="@style/PrayerWidget.Countdown" />
+
+    <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/widget_athan"
+        style="@style/PrayerWidget.Secondary"
+        android:text="@string/widget_preview_athan" />
+
+    <TextView
+        android:id="@+id/widget_iqamah"
+        style="@style/PrayerWidget.Secondary"
+        android:visibility="gone" />
+</LinearLayout>

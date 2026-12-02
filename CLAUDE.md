@@ -342,6 +342,17 @@ small). `flutter test` runs as Android by default: a test of iOS behaviour pins 
   put them back after a reboot or update (a missing receiver is silent: `test/android/android_manifest_test.dart`). Time-zone or
   clock changes need nothing: each alarm is an absolute instant on Toronto's clock. `cancelAll()` on Android clears only what's
   pending (clearing delivered ones would empty the tray of pushes).
+- Home-screen widget (1.4.1): `SmallPrayerWidget` (next prayer, countdown, athan, iqamah) and `MediumPrayerWidget` (also the
+  day's times, the current row green), `android/app/src/main/kotlin/ca/papemosque/app/widget/`. Same document as iOS
+  (`buildPrayerWidgetData`, key `prayer_widget_data`), written by `PrayerWidgetSync` through `home_widget` (0.10.0; SharedPreferences,
+  works from the background push isolate), which then redraws both providers. `PrayerWidgetModel` is Swift's `PrayerEntry.make`
+  (JVM tests: `./gradlew :app:testDebugUnitTest`); past the last stored prayer, or with no data, "open the app" (`WidgetText`, same
+  sentences as iOS, `test/android/android_widget_test.dart`). Android widgets have no timeline: the provider sets an alarm for the
+  next stored time (Sunrise too) and redraws then, plus on boot, update, clock/zone/locale change and the exact-alarm permission
+  changing; `updatePeriodMillis` 30 min is only a safety net. The countdown (a `Chronometer`) shows only with exact alarms allowed:
+  the redraw at the athan stops it, and a late inexact redraw would show a negative count. Without them: athan and iqamah, no
+  countdown. A tap opens `papemosque:///prayer` with an explicit intent (`flutter_deeplinking_enabled`, no intent-filter, so no
+  other app can open the scheme). Picker texts: `res/values{,-tr,-fr}/widget_strings.xml`. No lock-screen widgets on Android.
 
 ## Release checklist
 

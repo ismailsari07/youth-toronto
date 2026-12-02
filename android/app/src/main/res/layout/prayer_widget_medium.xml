@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next prayer beside the day's times (as the iOS medium widget). The
+     rows' texts are the picker preview's; the provider replaces them all. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    style="@style/PrayerWidget.Root">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="14dp"
+            android:layout_weight="1">
+
+            <include layout="@layout/prayer_widget_next" />
+
+            <include layout="@layout/prayer_widget_missing" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_day"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/widget_row_0"
+            style="@style/PrayerWidget.Row">
+
+            <TextView
+                android:id="@+id/widget_row_0_name"
+                style="@style/PrayerWidget.RowName"
+                android:text="@string/widget_preview_fajr" />
+
+            <TextView
+                android:id="@+id/widget_row_0_time"
+                style="@style/PrayerWidget.RowTime"
+                android:text="@string/widget_preview_time_fajr" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_row_1"
+            style="@style/PrayerWidget.Row">
+
+            <TextView
+                android:id="@+id/widget_row_1_name"
+                style="@style/PrayerWidget.RowName"
+                android:text="@string/widget_preview_sunrise" />
+
+            <TextView
+                android:id="@+id/widget_row_1_time"
+                style="@style/PrayerWidget.RowTime"
+                android:text="@string/widget_preview_time_sunrise" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_row_2"
+            style="@style/PrayerWidget.Row" android:background="@drawable/widget_row_highlight">
+
+            <TextView
+                android:id="@+id/widget_row_2_name"
+                style="@style/PrayerWidget.RowName"
+                android:text="@string/widget_preview_dhuhr" />
+
+            <TextView
+                android:id="@+id/widget_row_2_time"
+                style="@style/PrayerWidget.RowTime"
+                android:text="@string/widget_preview_time_dhuhr" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_row_3"
+            style="@style/PrayerWidget.Row">
+
+            <TextView
+                android:id="@+id/widget_row_3_name"
+                style="@style/PrayerWidget.RowName"
+                android:text="@string/widget_preview_asr" />
+
+            <TextView
+                android:id="@+id/widget_row_3_time"
+                style="@style/PrayerWidget.RowTime"
+                android:text="@string/widget_preview_time_asr" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_row_4"
+            style="@style/PrayerWidget.Row">
+
+            <TextView
+                android:id="@+id/widget_row_4_name"
+                style="@style/PrayerWidget.RowName"
+                android:text="@string/widget_preview_maghrib" />
+
+            <TextView
+                android:id="@+id/widget_row_4_time"
+                style="@style/PrayerWidget.RowTime"
+                android:text="@string/widget_preview_time_maghrib" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_row_5"
+            style="@style/PrayerWidget.Row">
+
+            <TextView
+                android:id="@+id/widget_row_5_name"
+                style="@style/PrayerWidget.RowName"
+                android:text="@string/widget_preview_isha" />
+
+            <TextView
+                android:id="@+id/widget_row_5_time"
+                style="@style/PrayerWidget.RowTime"
+                android:text="@string/widget_preview_time_isha" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

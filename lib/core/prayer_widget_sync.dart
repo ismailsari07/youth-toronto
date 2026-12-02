@@ -2,15 +2,20 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:home_widget/home_widget.dart';
 
 import '../l10n/l10n.dart';
 import '../shared/formatters.dart';
+import 'android/android_notifications.dart';
 import 'mosque_time.dart';
 import 'prayer_days.dart';
 import 'prayer_service.dart';
 import 'siri_data_sync.dart';
 
-/// Feeds the iOS home-screen and lock-screen widgets (ios/PrayerWidget).
+/// Feeds the iOS home-screen and lock-screen widgets (ios/PrayerWidget) and,
+/// since 1.4.1, Android's home-screen widgets (android/app/src/main/kotlin/
+/// ca/papemosque/app/widget): the same document, through home_widget's store
+/// (SharedPreferences) on Android, the App Group on iOS.
 ///
 /// The widget never touches the network: it reads one JSON document the app
 /// writes into the shared App Group, holding up to two weeks of prayer
@@ -23,6 +28,34 @@ import 'siri_data_sync.dart';
 /// clock. Only prayer times are stored.
 class PrayerWidgetSync {
   static const _channel = MethodChannel('ca.papemosque.app/prayer_widget');
+
+  /// The key both widgets read (Swift `dataKey`, Kotlin `DATA_KEY`).
+  static const dataKey = 'prayer_widget_data';
+
+  /// Android's widget providers, redrawn after every write.
+  static const androidProviders = [
+    'ca.papemosque.app.widget.SmallPrayerWidget',
+    'ca.papemosque.app.widget.MediumPrayerWidget',
+  ];
+
+  /// Where the document goes; replaceable in tests.
+  @visibleForTesting
+  static Future<void> Function(String json) write = _writeToPlatform;
+
+  @visibleForTesting
+  static Future<List<PrayerDay>> Function({required int first, required int last})
+      fetchDays = PrayerService.fetchDays;
+
+  static Future<void> _writeToPlatform(String json) async {
+    if (isAndroidApp) {
+      await HomeWidget.saveWidgetData<String>(dataKey, json);
+      for (final provider in androidProviders) {
+        await HomeWidget.updateWidget(qualifiedAndroidName: provider);
+      }
+      return;
+    }
+    await _channel.invokeMethod<void>('update', json);
+  }
 
   /// Yesterday (so the widget knows which window it starts in), today and
   /// the next 13 days: whatever of that prayer_cache really holds.
@@ -37,9 +70,10 @@ class PrayerWidgetSync {
   static List<PrayerDay>? _lastDays;
 
   /// Safe to call any time; never throws. A call during a run queues one
-  /// fresh run afterwards. Does nothing off iOS.
+  /// fresh run afterwards. Does nothing off iOS and Android.
   static Future<void> sync() {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.iOS && !isAndroidApp)) {
       return Future.value();
     }
     if (_inFlight != null) {
@@ -64,7 +98,7 @@ class PrayerWidgetSync {
     try {
       List<PrayerDay>? days;
       try {
-        days = _lastDays = await PrayerService.fetchDays(
+        days = _lastDays = await fetchDays(
           first: _firstDay,
           last: _firstDay + _dayCount - 1,
         );
@@ -78,7 +112,7 @@ class PrayerWidgetSync {
 
       final l = await currentAppLocalizations();
       final data = buildPrayerWidgetData(days, l, mosqueNow());
-      await _channel.invokeMethod<void>('update', jsonEncode(data));
+      await write(jsonEncode(data));
       // The same rows feed the Siri shortcuts: no second request.
       await SiriDataSync.writePrayers(
         days,

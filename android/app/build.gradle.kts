@@ -52,4 +52,8 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // JVM tests of the widget's logic (src/test): ./gradlew :app:testDebugUnitTest.
+    // org.json because Android's own copy is a stub off the device.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

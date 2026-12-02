@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The prayer widgets: picker names and descriptions, and the picker preview's sample (Swift WidgetText.sampleTimes). -->
+    <string name="widget_small_label">Next prayer</string>
+    <string name="widget_medium_label">Prayer times</string>
+    <string name="widget_small_description">The next prayer at the mosque, with a live countdown.</string>
+    <string name="widget_medium_description">Today\'s prayer times and the next prayer at the mosque.</string>
+    <string name="widget_preview_label">NEXT PRAYER</string>
+    <string name="widget_preview_name">Asr</string>
+    <string name="widget_preview_athan">Athan 4:23 PM</string>
+    <string name="widget_preview_fajr">Fajr</string>
+    <string name="widget_preview_sunrise">Sunrise</string>
+    <string name="widget_preview_dhuhr">Dhuhr</string>
+    <string name="widget_preview_asr">Asr</string>
+    <string name="widget_preview_maghrib">Maghrib</string>
+    <string name="widget_preview_isha">Isha</string>
+    <string name="widget_preview_time_fajr">5:43 AM</string>
+    <string name="widget_preview_time_sunrise">7:11 AM</string>
+    <string name="widget_preview_time_dhuhr">1:11 PM</string>
+    <string name="widget_preview_time_asr">4:23 PM</string>
+    <string name="widget_preview_time_maghrib">7:02 PM</string>
+    <string name="widget_preview_time_isha">8:19 PM</string>
+</resources>

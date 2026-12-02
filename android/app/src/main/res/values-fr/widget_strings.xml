@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_label">Prochaine prière</string>
+    <string name="widget_medium_label">Horaires de prière</string>
+    <string name="widget_small_description">La prochaine prière à la mosquée, avec un compte à rebours.</string>
+    <string name="widget_medium_description">Les horaires de prière du jour et la prochaine prière à la mosquée.</string>
+    <string name="widget_preview_label">PROCHAINE PRIÈRE</string>
+    <string name="widget_preview_name">Asr</string>
+    <string name="widget_preview_athan">Adhan 16 h 23</string>
+    <string name="widget_preview_fajr">Fajr</string>
+    <string name="widget_preview_sunrise">Lever du soleil</string>
+    <string name="widget_preview_dhuhr">Dhohr</string>
+    <string name="widget_preview_asr">Asr</string>
+    <string name="widget_preview_maghrib">Maghrib</string>
+    <string name="widget_preview_isha">Icha</string>
+    <string name="widget_preview_time_fajr">5 h 43</string>
+    <string name="widget_preview_time_sunrise">7 h 11</string>
+    <string name="widget_preview_time_dhuhr">13 h 11</string>
+    <string name="widget_preview_time_asr">16 h 23</string>
+    <string name="widget_preview_time_maghrib">19 h 02</string>
+    <string name="widget_preview_time_isha">20 h 19</string>
+</resources>

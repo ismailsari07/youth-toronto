@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_label">Sıradaki namaz</string>
+    <string name="widget_medium_label">Namaz vakitleri</string>
+    <string name="widget_small_description">Camide sıradaki namaz ve geri sayım.</string>
+    <string name="widget_medium_description">Bugünün namaz vakitleri ve camide sıradaki namaz.</string>
+    <string name="widget_preview_label">SIRADAKİ NAMAZ</string>
+    <string name="widget_preview_name">İkindi</string>
+    <string name="widget_preview_athan">Ezan 16:23</string>
+    <string name="widget_preview_fajr">İmsak</string>
+    <string name="widget_preview_sunrise">Güneş</string>
+    <string name="widget_preview_dhuhr">Öğle</string>
+    <string name="widget_preview_asr">İkindi</string>
+    <string name="widget_preview_maghrib">Akşam</string>
+    <string name="widget_preview_isha">Yatsı</string>
+    <string name="widget_preview_time_fajr">05:43</string>
+    <string name="widget_preview_time_sunrise">07:11</string>
+    <string name="widget_preview_time_dhuhr">13:11</string>
+    <string name="widget_preview_time_asr">16:23</string>
+    <string name="widget_preview_time_maghrib">19:02</string>
+    <string name="widget_preview_time_isha">20:19</string>
+</resources>

@@ -25,9 +25,10 @@ The button shows only when `kGoogleSignInEnabled` is true **and** the platform's
    project. Add the SHA-1 of
    - the **app signing key** (Play Console → Test and release → Setup → App signing): what every build installed from
      Google Play is signed with, internal testing included;
-   - the **upload key** (Phase 5's keystore; `keytool -list -v -keystore upload-keystore.jks`), for builds installed
-     straight from Codemagic;
+   - the **upload key** (`keytool -list -v -keystore pape-upload.jks -alias upload`, or the last step of Codemagic's
+     `android-release` log), for release builds signed locally with it;
    - a debug key only to test `flutter run` builds on a phone (`./gradlew signingReport` on that machine).
+   Where to find each, step by step: `docs/ANDROID_RELEASE.md` §6.
    Without the right SHA-1 the sheet fails with a configuration error (the app logs `Google sign-in: providerConfigurationError`
    or `clientConfigurationError`, never the account).
 

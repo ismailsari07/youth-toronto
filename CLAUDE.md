@@ -361,6 +361,12 @@ small). `flutter test` runs as Android by default: a test of iOS behaviour pins 
   `test/android/android_ui_test.dart`). Predictive back on (`enableOnBackInvokedCallback`); in-app pops keep the iOS-style slide
   (`AppPageTransitionsBuilder`, the owner's "same push on every device"); Flutter's predictive builder would replace it with a
   Material fade. Pull-to-refresh: `RefreshIndicator` on Android, the iOS control on iOS (`RefreshableList`).
+- Release (1.4.1): `docs/ANDROID_RELEASE.md`. Codemagic workflow `android-release` (YAML mode, started by hand, asks for the
+  build number: one sequence with iOS, above TestFlight's and Play's latest) runs analyze, tests and the JVM tests and keeps a
+  signed `.aab` + `mapping.txt` as artifacts; it publishes nothing, the upload to Play Console is manual. Upload key: Codemagic
+  `android_signing` `pape_upload_key` (CM_KEYSTORE_*), or a local `android/key.properties`; never in the repo. Play App Signing
+  holds the app signing key. `proguard-rules.pro` keeps flutter_local_notifications' models: saved reminders are Gson JSON read
+  back after a reboot or update (`test/android/android_release_test.dart`).
 - Emulator screenshots without network: `tool/android_screens/main.dart` (sample data, real screens; `--es route
   /prayer|/sheet|/registration`). Debug builds also have `WidgetPreviewActivity` for the widgets.
 

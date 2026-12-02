@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -11,6 +13,34 @@ plugins {
 // GoogleService-Info.plist.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+}
+
+// The Play upload key (since 1.4.1). Never in the repository: Codemagic gives it
+// through android_signing (CM_KEYSTORE_PATH, CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS,
+// CM_KEY_PASSWORD); a local release build reads android/key.properties
+// (storeFile, storePassword, keyAlias, keyPassword), which .gitignore excludes.
+// Without either, release builds use the debug key, which Play refuses, and
+// the android-release workflow stops before building (docs/ANDROID_RELEASE.md).
+val uploadKey: Map<String, String>? = run {
+    val env = System.getenv()
+    val ciPath = env["CM_KEYSTORE_PATH"]
+    if (!ciPath.isNullOrEmpty()) {
+        mapOf(
+            "storeFile" to ciPath,
+            "storePassword" to env["CM_KEYSTORE_PASSWORD"].orEmpty(),
+            "keyAlias" to env["CM_KEY_ALIAS"].orEmpty(),
+            "keyPassword" to env["CM_KEY_PASSWORD"].orEmpty(),
+        )
+    } else {
+        val file = rootProject.file("key.properties")
+        if (!file.exists()) {
+            null
+        } else {
+            val p = Properties().apply { file.inputStream().use { load(it) } }
+            listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+                .associateWith { p.getProperty(it).orEmpty() }
+        }
+    }
 }
 
 android {
@@ -37,11 +67,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getValue("storeFile"))
+                storePassword = uploadKey.getValue("storePassword")
+                keyAlias = uploadKey.getValue("keyAlias")
+                keyPassword = uploadKey.getValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadKey != null) "upload" else "debug")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

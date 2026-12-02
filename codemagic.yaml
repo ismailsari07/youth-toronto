@@ -1,7 +1,8 @@
 # Only read while the Codemagic app is switched to YAML configuration. There is one
 # app, because Codemagic doesn't allow adding the same repo twice: switch it to YAML,
 # run this workflow (or `screenshots`, from the screenshots branch), then switch it
-# back. The release build runs in Workflow Editor mode, which ignores this file.
+# back. The iOS release build runs in Workflow Editor mode, which ignores this file;
+# the Android release build (android-release) lives here.
 workflows:
   siri-check:
     name: Siri check (simulator build + Swift tests, no team signing)
@@ -63,3 +64,69 @@ workflows:
             PROVISIONING_PROFILE_SPECIFIER=
       - name: The tested app carried the Siri entitlement
         script: bash tool/check_siri_entitlement.sh build/xctest/Build/Products/Debug-iphonesimulator/Runner.app
+
+  android-release:
+    name: Android release (.aab for Google Play, uploaded by hand)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    # No triggering section: it runs only when started by hand. Nothing is
+    # published: the signed .aab is an artifact, uploaded in Play Console
+    # (docs/ANDROID_RELEASE.md).
+    inputs:
+      build_number:
+        description: >-
+          Build number (versionCode). One sequence with iOS: the latest TestFlight
+          build number + 1, and higher than every build already in Play Console.
+        type: number
+    environment:
+      flutter: 3.38.5
+      java: 17
+      # The upload key, uploaded in Codemagic: Team settings, codemagic.yaml
+      # settings, Code signing identities, Android keystores. It sets
+      # CM_KEYSTORE_PATH, CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS and CM_KEY_PASSWORD,
+      # which android/app/build.gradle.kts reads.
+      android_signing:
+        - pape_upload_key
+    scripts:
+      - name: The upload key is there
+        script: |
+          if [ -z "$CM_KEYSTORE_PATH" ] || [ ! -s "$CM_KEYSTORE_PATH" ]; then
+            echo "No upload key: add the keystore 'pape_upload_key' under Code signing identities."
+            exit 1
+          fi
+      - name: Build number
+        script: |
+          n="${{ inputs.build_number }}"
+          n="${n%.0}"
+          case "$n" in
+            ''|*[!0-9]*) echo "Build number must be a whole number, got '$n'"; exit 1 ;;
+          esac
+          if [ "$n" -lt 2 ] || [ "$n" -gt 2100000000 ]; then
+            echo "Build number must be between 2 and 2100000000, got $n"; exit 1
+          fi
+          echo "APP_BUILD_NUMBER=$n" >> "$CM_ENV"
+          echo "versionCode $n, versionName $(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')"
+      - name: Get packages
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Flutter tests
+        script: flutter test
+      - name: Build the app bundle (release, signed with the upload key)
+        script: flutter build appbundle --release --build-number="$APP_BUILD_NUMBER"
+      - name: Android unit tests (the widget's logic)
+        # After the build: Flutter writes the Gradle wrapper (gitignored) then.
+        script: cd android && ./gradlew :app:testDebugUnitTest
+      - name: Signed with the upload key, not the debug key
+        script: |
+          set -e
+          aab=build/app/outputs/bundle/release/app-release.aab
+          cert=$(keytool -printcert -jarfile "$aab")
+          if echo "$cert" | grep -q "CN=Android Debug"; then
+            echo "The bundle is signed with the debug key: Play would refuse it."; exit 1
+          fi
+          # Not secret: this is the upload certificate's SHA-1, for Firebase.
+          echo "$cert" | grep -E "Owner:|SHA1:"
+    artifacts:
+      - build/app/outputs/bundle/release/app-release.aab
+      - build/app/outputs/mapping/release/mapping.txt

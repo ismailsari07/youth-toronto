@@ -39,6 +39,25 @@ You need `keytool`, which comes with Java. Android Studio has one:
 
    It shows `Alias name: upload`, `Valid until:` about 27 years ahead, and `SHA1: AA:BB:…`.
 
+### Without Java: the `generate-upload-key` workflow (one-off)
+
+If you can't install Java, Codemagic's machine runs the same `keytool` command (same type, size, validity, alias and name).
+
+1. Generate the password in the password manager (24+ letters and digits) and save the entry first.
+2. Switch the Codemagic app to **YAML configuration**, **Start new build**, branch `feature/android`, workflow
+   **Generate the Play upload key**. Paste the password into **keystore_password** and start.
+3. The log shows "Password accepted (N characters)", then the alias, owner, validity and the `SHA1:` and `SHA256:`
+   lines. It never prints the password: the scripts read it from an environment variable only.
+4. Download the artifact `pape-upload.jks` from the build page.
+5. Run it **once**. Each run makes a new, different key, and Play only accepts the one you enrol (a second key would
+   need an upload key reset).
+6. Switch the Codemagic app back to Workflow Editor.
+
+Codemagic keeps build inputs and artifacts with the build. So until you delete them, anyone on the Codemagic team can
+open that build and see the password you typed and download the keystore. After step 4, delete the build or its
+artifact if Codemagic offers that, and keep the team to people who may hold the key. Section 3 then stores the key as
+an encrypted code signing identity, where it isn't shown again.
+
 ## 2. Back it up in two places
 
 Back up three things together: the file `pape-upload.jks`, the password, and the alias `upload`.

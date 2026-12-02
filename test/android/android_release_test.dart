@@ -55,4 +55,44 @@ void main() {
     expect(scripts.any((s) => s.contains('CN=Android Debug')), isTrue);
     expect(release['artifacts'], contains('build/app/outputs/bundle/release/app-release.aab'));
   });
+
+  group('generate-upload-key (one-off, no Java needed locally)', () {
+    final gen = workflows['generate-upload-key'] as YamlMap;
+    final genScripts = [for (final s in gen['scripts'] as YamlList) (s as YamlMap)['script'] as String];
+    final all = genScripts.join('\n');
+
+    test('started by hand, publishes nothing, keeps only the keystore', () {
+      expect(gen.containsKey('triggering'), isFalse);
+      expect(gen.containsKey('publishing'), isFalse);
+      expect(gen.containsKey('cache'), isFalse);
+      expect(gen['artifacts'], ['upload-key/pape-upload.jks']);
+    });
+
+    test('the password reaches keytool only through the environment, never printed', () {
+      final inputs = gen['inputs'] as YamlMap;
+      expect((inputs['keystore_password'] as YamlMap).containsKey('default'), isFalse);
+      final vars = (gen['environment'] as YamlMap)['vars'] as YamlMap;
+      expect(vars['UPLOAD_KEY_PASSWORD'], r'${{ inputs.keystore_password }}');
+      expect(all, isNot(contains('inputs.')));
+      expect(all, contains('-storepass:env UPLOAD_KEY_PASSWORD'));
+      expect(all, contains('-keypass:env UPLOAD_KEY_PASSWORD'));
+      // Only its length may be shown; no echo, printf or -x trace of the value.
+      final uses = RegExp(r'\$\{?#?UPLOAD_KEY_PASSWORD').allMatches(all).length;
+      final lengths = RegExp(r'\$\{#UPLOAD_KEY_PASSWORD\}').allMatches(all).length;
+      final caseTest = RegExp(r'case "\$UPLOAD_KEY_PASSWORD" in').allMatches(all).length;
+      expect(uses, lengths + caseTest);
+      expect(all, isNot(contains('set -x')));
+      for (final s in genScripts) {
+        expect(s.trimLeft(), startsWith('set +x'));
+      }
+    });
+
+    test('the key the release build expects', () {
+      expect(all, contains('-storetype PKCS12'));
+      expect(all, contains('-keyalg RSA -keysize 2048 -validity 10000'));
+      expect(all, contains('-alias upload'));
+      expect(all, contains('-dname "CN=Pape Mosque, O=Canadian Turkish Islamic Trust, L=Toronto, ST=ON, C=CA"'));
+      expect(all, contains('SHA1:'));
+    });
+  });
 }

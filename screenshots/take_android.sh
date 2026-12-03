@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Google Play phone screenshots: raw shots at exactly 1080×1920 (9:16), English,
+# Google Play phone screenshots: raw shots at exactly 1080×2400 (9:20, a current
+# Pixel's shape; compose_android.py frames them on 9:16 slides), English,
 # Turkish and French, on an Android emulator (Pixel-class, 420 dpi, Google APIs
 # image, no Play Store). Runs on Linux with KVM (x86_64; Codemagic linux_x2) or
 # on a real arm64 Mac (not Codemagic's: its Macs are VMs, HVF fails), after:
@@ -29,7 +30,7 @@ AVD=pape_play_shots
 IMAGE="system-images;android-$API;google_apis;$ABI"
 export ANDROID_SERIAL=emulator-$PORT
 export ANDROID_AVD_HOME=${ANDROID_AVD_HOME:-$HOME/.android/avd}
-W=1080 H=1920
+W=1080 H=2400
 
 [ -f "$APK" ] || { echo "No $APK: build it first"; exit 1; }
 if [ "$(uname -s)" = Linux ] && [ ! -w /dev/kvm ]; then
@@ -54,7 +55,7 @@ if [ ! -d "$SDK/system-images/android-$API/google_apis/$ABI" ] || [ ! -x "$EMULA
 fi
 case "$ABI" in arm64-v8a) ARCH=arm64 ;; *) ARCH=$ABI ;; esac
 # Written by hand rather than with avdmanager, so the screen is exactly
-# 1080×1920 at 420 dpi (Pixel, 5"), whatever device profiles the SDK has.
+# 1080×2400 at 420 dpi (411 × 914 dp, like a Pixel 7), whatever device profiles the SDK has.
 mkdir -p "$ANDROID_AVD_HOME/$AVD.avd"
 cat > "$ANDROID_AVD_HOME/$AVD.ini" << EOF
 avd.ini.encoding=UTF-8

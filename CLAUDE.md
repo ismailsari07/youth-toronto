@@ -390,7 +390,8 @@ into git.
 Phone, 1080×1920 (9:16), en + tr + fr, workflow `screenshots-android` (linux_x2, x86_64 Android 14 emulator with KVM; mac_mini_m2 fails with HVF HV_UNSUPPORTED, started by hand
 in YAML mode; steps in `docs/ANDROID_RELEASE.md` §7). Same entry point and handshake as the App Store set (`screenshots/main.dart`;
 on Android the files are in `code_cache`, through `run-as`). `screenshots/take_android.sh` writes the AVD by hand (exactly
-1080×1920, 420 dpi), uses gesture navigation and SystemUI demo mode, and fails on any size other than 1080×1920. Slide 03 is the
+1080×2400, 420 dpi: a current phone's 9:20; 1080×1920 looked like a 2017 phone), uses gesture navigation and SystemUI demo
+mode, and fails on any other size. The slides stay 1080×1920 (9:16, what Play wants); the tall phone is cut off by their bottom edge. Slide 03 is the
 real widget: the debug-only `WidgetPinActivity` pins both widgets (before exact alarms are allowed, or the ticking countdown
 keeps uiautomator from reading the launcher's sheet), the script taps "Add to home screen" and photographs the launcher's second
 page, where the Pixel launcher puts them. The entry point saves the shot's language with `LocaleStore`, which the widget reads.

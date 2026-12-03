@@ -9,7 +9,7 @@ RGB with no alpha, each checked to be under Google Play's 8 MB. With --sheet als
 
 Same design and captions as the App Store set (compose.py): mint gradient (navy on 01 and 10), a
 two-line headline and a subtitle near the top, one phone below them cut off by the bottom edge, two
-overlapping phones on 07 and 10. Differences: the canvas is 9:16, the phone is an Android one (even
+overlapping phones on 07 and 10. Differences: the canvas is 9:16, the phone is a 9:20 Android one (even
 bezels, smaller corners, side keys, no notch or island), and slide 03 is the real home-screen widget
 captured on the emulator (Android has no lock-screen widgets, so its subtitle says so). Images stay
 out of git: screenshots/out-android*/ is ignored.
@@ -24,17 +24,17 @@ from PIL import Image, ImageDraw, ImageFilter
 import compose as ios  # screenshots/compose.py: captions, fonts and text helpers
 
 W, H = 1080, 1920
-RAW_W, RAW_H = 1080, 1920
+RAW_W, RAW_H = 1080, 2400  # take_android.sh's screen: 9:20, a current phone
 MAX_BYTES = 8 * 1024 * 1024
 
 LIGHT, DARK = ios.LIGHT, ios.DARK
 
-# One phone at scale 1: an Android slab, 9:16 screen. Frame box and parts, in pixels.
-FRAME_W, BEZEL = 820, 20
+# One phone at scale 1: an Android slab with a 9:20 screen, cut off by the slide's bottom edge. Frame box and parts, in pixels.
+FRAME_W, BEZEL = 760, 18
 SCREEN_W = FRAME_W - 2 * BEZEL
 SCREEN_H = round(SCREEN_W * RAW_H / RAW_W)
 FRAME_H = SCREEN_H + 2 * BEZEL
-R_OUTER, R_SCREEN = 74, 56
+R_OUTER, R_SCREEN = 80, 64
 BODY = (30, 33, 38)       # matte graphite
 RIM = (64, 69, 77)        # a 3 px lighter edge, as on a metal frame
 KEY = (52, 56, 63)        # side keys

@@ -151,9 +151,15 @@ Future<void> _open(String shot, String lang) async {
       if (!container.read(prayerProvider).hasValue) {
         return _ready('failed: no prayer times loaded');
       }
-      // Let the times card and the links card ease in before measuring.
-      await Future<void>.delayed(const Duration(seconds: 2));
-      final failure = await _scrollToTimes();
+      // Let the times card and the links card ease in before measuring. On a
+      // slow emulator the card can still be its taller loading skeleton, so
+      // measure again for up to 20 s before giving up.
+      String? failure;
+      for (var i = 0; i < 10; i++) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        failure = await _scrollToTimes();
+        if (failure == null) break;
+      }
       if (failure != null) return _ready('failed: $failure');
     case 'monthly':
       await loaded(container.read(prayerProvider.future));
@@ -311,10 +317,8 @@ Future<String?> _scrollToTimes() async {
   if (_rect(header).top < top - 1) {
     return '"${l.todayAtTheMosque}" is under the status bar';
   }
-  // The whole links card on iOS's tall screen; on Android's 9:16 screen
-  // (411 × 731 dp) the times card and the links card's top, so it shows
-  // that more follows.
-  if ((isAndroidApp ? _rect(links).top + 56 : _rect(links).bottom) > bottom) {
+  // The whole links card, on iOS and on Android's tall screen (411 × 914 dp).
+  if (_rect(links).bottom > bottom) {
     return 'the links card is under the tab bar';
   }
   return null;

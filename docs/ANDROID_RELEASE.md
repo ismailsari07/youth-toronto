@@ -164,7 +164,7 @@ nothing is uploaded.
 
 1. Switch the Codemagic app to **YAML configuration**.
 2. **Start new build**: branch `screenshots-android`, workflow **Google Play screenshots (phone 1080×1920, en + tr + fr)**.
-   No inputs. Expect 30–60 minutes: debug build, an x86_64 Android 14 emulator on Codemagic Linux (KVM; the Macs can't run one) (Pixel, 1080×1920, 420 dpi), 12 raw
+   No inputs. Expect 30–60 minutes: debug build, an x86_64 Android 14 emulator on Codemagic Linux (KVM; the Macs can't run one) (Pixel 7 shape, 1080×2400, 420 dpi), 12 raw
    shots × 3 languages, then the slides.
 3. Download the artifacts: `screenshots/out-android/{en,tr,fr}/01.png … 10.png` are the slides for Play Console;
    `screenshots/out-android-raw/` holds the raw shots. A failed run also leaves `build/emulator.log` and
@@ -177,7 +177,8 @@ The run uses live data, read-only, and fails instead of showing a stand-in when 
 event titled "Gençlik Buluşması", a published mosque news item with at least 2 photos, donation funds, and prayer times
 (a run never photographs the loading skeleton). Fix the data in the panel and run it again.
 
-How it works: `screenshots/take_android.sh` writes the AVD itself (so the screen is exactly 1080×1920), boots it
+How it works: `screenshots/take_android.sh` writes the AVD itself (so the screen is exactly 1080×2400, 9:20 like a current phone; the slides stay 9:16, the
+phone in them is cut off by the bottom edge), boots it
 headless, sets gesture navigation and demo mode (09:41, full battery, Wi-Fi, no notifications), grants the
 notification and exact-alarm permissions, and launches `screenshots/main.dart` once per shot with the same
 `shot_request`/`shot_ready` handshake as iOS (in the app's `code_cache`, via `adb shell run-as`). The entry point also saves
@@ -185,8 +186,7 @@ the shot's language as the member's choice, because the widget reads that one. F
 debug-only `WidgetPinActivity` and taps "Add to home screen" on the Pixel launcher's sheet (found with uiautomator), before
 exact alarms are allowed: with them the countdown ticks every second, and uiautomator then never sees an idle screen. The
 launcher puts the widgets on its second home page, so the shot swipes there and checks, in `dumpsys activity top`'s view
-tree, that both show prayer times. On the 9:16 screen the `times` shot needs the times card and the top of the links card
-above the tab bar (iOS: the whole links card). `screenshots/compose_android.py` makes the slides.
+tree, that both show prayer times. The `times` shot needs the whole links card above the tab bar, as on iOS. `screenshots/compose_android.py` makes the slides.
 Locally (Linux with KVM, or a Mac): `flutter build apk --debug -t screenshots/main.dart`, then
 `ANDROID_SDK_ROOT=<sdk> bash screenshots/take_android.sh` (`LANGS`, `SHOTS`, `RAM` to narrow it down), then the compose
 command from `codemagic.yaml`.

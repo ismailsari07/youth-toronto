@@ -370,6 +370,21 @@ small). `flutter test` runs as Android by default: a test of iOS behaviour pins 
 - Emulator screenshots without network: `tool/android_screens/main.dart` (sample data, real screens; `--es route
   /prayer|/sheet|/registration`). Debug builds also have `WidgetPreviewActivity` for the widgets.
 
+## App Store screenshots (branch `screenshots`)
+
+6.9" (1320×2868), en + tr + fr, made on Codemagic's macOS machines by the yaml-configured Codemagic app (workflow
+`screenshots` in `codemagic.yaml`, started by hand from this branch; switch the app back to the Workflow Editor
+afterwards). It builds `screenshots/main.dart` for the simulator (no signing) and `screenshots/take.sh` launches it once
+per raw shot on an iPhone 16 Pro Max with a 9:41 status bar. The entry point runs the real app through `startApp()`
+(`lib/main.dart`) on live data, signed out, and never writes to the database (no `register_device`, no
+`record_event_view`). Raw PNGs are build artifacts; a missing screen (no "Gençlik Buluşması" event, no published mosque
+news with at least 2 photos, no donation funds) fails the run instead of showing something else.
+
+`screenshots/compose.py` turns the raw shots into the ten App Store slides (1.4.0 order: Diyanet, athan notifications,
+widgets, iqamah/Jumu'ah, monthly, news, community + event, donate, marriage/funeral, languages + dark). The design is the
+1.0.x set's, measured from its PNGs; Inter stands in for SF Pro; the widget slide is drawn, not captured. Images never go
+into git.
+
 ## Release checklist
 
 Full guide: `docs/RELEASE.md`.

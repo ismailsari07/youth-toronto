@@ -164,7 +164,7 @@ nothing is uploaded.
 
 1. Switch the Codemagic app to **YAML configuration**.
 2. **Start new build**: branch `screenshots-android`, workflow **Google Play screenshots (phone 1080×1920, en + tr + fr)**.
-   No inputs. Expect 30–60 minutes: debug build, an arm64 Android 14 emulator (Pixel, 1080×1920, 420 dpi), 12 raw
+   No inputs. Expect 30–60 minutes: debug build, an x86_64 Android 14 emulator on Codemagic Linux (KVM; the Macs can't run one) (Pixel, 1080×1920, 420 dpi), 12 raw
    shots × 3 languages, then the slides.
 3. Download the artifacts: `screenshots/out-android/{en,tr,fr}/01.png … 10.png` are the slides for Play Console;
    `screenshots/out-android-raw/` holds the raw shots. A failed run also leaves `build/emulator.log` and

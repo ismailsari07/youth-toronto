@@ -387,7 +387,7 @@ into git.
 
 ## Google Play screenshots (branch `screenshots-android`)
 
-Phone, 1080×1920 (9:16), en + tr + fr, workflow `screenshots-android` (mac_mini_m2, arm64 Android 14 emulator, started by hand
+Phone, 1080×1920 (9:16), en + tr + fr, workflow `screenshots-android` (linux_x2, x86_64 Android 14 emulator with KVM; mac_mini_m2 fails with HVF HV_UNSUPPORTED, started by hand
 in YAML mode; steps in `docs/ANDROID_RELEASE.md` §7). Same entry point and handshake as the App Store set (`screenshots/main.dart`;
 on Android the files are in `code_cache`, through `run-as`). `screenshots/take_android.sh` writes the AVD by hand (exactly
 1080×1920, 420 dpi), uses gesture navigation and SystemUI demo mode, and fails on any size other than 1080×1920. Slide 03 is the

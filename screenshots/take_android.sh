@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Google Play phone screenshots: raw shots at exactly 1080×1920 (9:16), English,
 # Turkish and French, on an Android emulator (Pixel-class, 420 dpi, Google APIs
-# image, no Play Store). Runs on Codemagic's mac_mini_m2 (arm64) and on Linux
-# with KVM (x86_64), after:
+# image, no Play Store). Runs on Linux with KVM (x86_64; Codemagic linux_x2) or
+# on a real arm64 Mac (not Codemagic's: its Macs are VMs, HVF fails), after:
 #   flutter build apk --debug -t screenshots/main.dart
 # Writes screenshots/out-android-raw/<lang>/NN_<shot>.png; compose_android.py
 # turns them into the slides. See screenshots/main.dart for the request/ready
@@ -32,6 +32,9 @@ export ANDROID_AVD_HOME=${ANDROID_AVD_HOME:-$HOME/.android/avd}
 W=1080 H=1920
 
 [ -f "$APK" ] || { echo "No $APK: build it first"; exit 1; }
+if [ "$(uname -s)" = Linux ] && [ ! -w /dev/kvm ]; then
+  echo "No writable /dev/kvm: the emulator needs KVM (on Codemagic use instance_type linux_x2)"; exit 1
+fi
 ADB="$SDK/platform-tools/adb"
 [ -x "$ADB" ] || ADB=$(command -v adb)
 EMULATOR="$SDK/emulator/emulator"

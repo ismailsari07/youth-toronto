@@ -201,3 +201,44 @@ workflows:
         script: screenshots/take.sh
     artifacts:
       - screenshots/out/**/*.png
+
+  screenshots-android:
+    name: Google Play screenshots (phone 1080×1920, en + tr + fr)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      flutter: 3.38.5
+      java: 17
+    # No triggering section: it runs only when started by hand, from the
+    # screenshots-android branch. No signing identity, no secrets, nothing
+    # published: a debug build (Flutter's throwaway debug key) on an emulator,
+    # and the PNGs as artifacts.
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Build the screenshot entry point (debug, no release signing)
+        script: flutter build apk --debug -t screenshots/main.dart
+      - name: Take the raw shots on an arm64 emulator
+        script: bash screenshots/take_android.sh
+      - name: Fonts for the slides (Inter 4.0, OFL)
+        script: |
+          set -e
+          mkdir -p build/fonts
+          curl -fsSL -o build/inter.zip https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip
+          echo "ff970a5d4561a04f102a7cb781adbd6ac4e9b6c460914c7a101f15acb7f7d1a4  build/inter.zip" | shasum -a 256 -c -
+          unzip -o -j -q build/inter.zip extras/ttf/InterDisplay-Bold.ttf extras/ttf/InterDisplay-SemiBold.ttf \
+            extras/ttf/Inter-Regular.ttf extras/ttf/Inter-SemiBold.ttf -d build/fonts
+      - name: Compose the Google Play slides
+        script: |
+          set -e
+          python3 -m venv build/venv
+          build/venv/bin/pip install -q pillow==11.3.0
+          build/venv/bin/python screenshots/compose_android.py \
+            --raw screenshots/out-android-raw --fonts build/fonts --out screenshots/out-android
+    artifacts:
+      - screenshots/out-android/**/*.png
+      - screenshots/out-android-raw/**/*.png
+      - build/emulator.log
+      - build/failure.png
+      - build/failure.xml
+      - build/failure-views.txt

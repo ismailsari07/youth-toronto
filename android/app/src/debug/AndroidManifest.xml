@@ -11,5 +11,12 @@
             android:name=".widget.WidgetPreviewActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <!-- Debug builds only: pins a prayer widget for the Google Play
+             screenshot run (screenshots/take_android.sh). Invisible, closes at once. -->
+        <activity
+            android:name=".widget.WidgetPinActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

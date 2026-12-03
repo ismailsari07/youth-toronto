@@ -155,6 +155,42 @@ needed for sign-in; if you download one anyway, it can be committed.
 Then test on a phone that installed the internal testing build: Profile → Sign in → Google. A configuration error means
 the app signing key's SHA-1 is missing or wrong.
 
+## 7. Google Play screenshots (branch `screenshots-android`)
+
+The phone set for the store listing: ten slides per language (en, tr, fr), 1080×1920 PNG (9:16), 24-bit with no
+alpha, each under 8 MB. Same captions and design as the App Store set (`screenshots` branch, docs/RELEASE.md §7),
+with an Android phone frame and the real home-screen widget on slide 03. Nothing is signed with the upload key and
+nothing is uploaded.
+
+1. Switch the Codemagic app to **YAML configuration**.
+2. **Start new build**: branch `screenshots-android`, workflow **Google Play screenshots (phone 1080×1920, en + tr + fr)**.
+   No inputs. Expect 30–60 minutes: debug build, an arm64 Android 14 emulator (Pixel, 1080×1920, 420 dpi), 12 raw
+   shots × 3 languages, then the slides.
+3. Download the artifacts: `screenshots/out-android/{en,tr,fr}/01.png … 10.png` are the slides for Play Console;
+   `screenshots/out-android-raw/` holds the raw shots. A failed run also leaves `build/emulator.log` and
+   `build/failure.png` (what the emulator showed when it stopped), with its view tree in `build/failure-*.{xml,txt}`.
+4. Switch the Codemagic app back to **Workflow Editor** and check the iOS settings are intact.
+5. Play Console → **Grow users → Store presence → Main store listing** (and each translation) → **Phone screenshots**:
+   upload 01–10 of that language in order.
+
+The run uses live data, read-only, and fails instead of showing a stand-in when one of these is missing: an upcoming
+event titled "Gençlik Buluşması", a published mosque news item with at least 2 photos, donation funds, and prayer times
+(a run never photographs the loading skeleton). Fix the data in the panel and run it again.
+
+How it works: `screenshots/take_android.sh` writes the AVD itself (so the screen is exactly 1080×1920), boots it
+headless, sets gesture navigation and demo mode (09:41, full battery, Wi-Fi, no notifications), grants the
+notification and exact-alarm permissions, and launches `screenshots/main.dart` once per shot with the same
+`shot_request`/`shot_ready` handshake as iOS (in the app's `code_cache`, via `adb shell run-as`). The entry point also saves
+the shot's language as the member's choice, because the widget reads that one. For the widget it pins both widgets with the
+debug-only `WidgetPinActivity` and taps "Add to home screen" on the Pixel launcher's sheet (found with uiautomator), before
+exact alarms are allowed: with them the countdown ticks every second, and uiautomator then never sees an idle screen. The
+launcher puts the widgets on its second home page, so the shot swipes there and checks, in `dumpsys activity top`'s view
+tree, that both show prayer times. On the 9:16 screen the `times` shot needs the times card and the top of the links card
+above the tab bar (iOS: the whole links card). `screenshots/compose_android.py` makes the slides.
+Locally (Linux with KVM, or a Mac): `flutter build apk --debug -t screenshots/main.dart`, then
+`ANDROID_SDK_ROOT=<sdk> bash screenshots/take_android.sh` (`LANGS`, `SHOTS`, `RAM` to narrow it down), then the compose
+command from `codemagic.yaml`.
+
 ## Checklist
 
 - [ ] `pape-upload.jks` created outside the project; `keytool -list` shows alias `upload`
@@ -164,3 +200,4 @@ the app signing key's SHA-1 is missing or wrong.
 - [ ] `android-release` green; `.aab` and `mapping.txt` downloaded; Codemagic back on Workflow Editor
 - [ ] Internal testing release rolled out with Play App Signing (Google-generated key)
 - [ ] Both SHA-1s added in Firebase; Google sign-in works on the internal testing build
+- [ ] Phone screenshots regenerated (`screenshots-android`) if the UI changed, uploaded per language

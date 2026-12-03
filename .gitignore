@@ -63,3 +63,6 @@ supabase/.temp/
 
 # App Store screenshots (screenshots/take.sh)
 screenshots/out/
+# Google Play screenshots (screenshots/take_android.sh, compose_android.py)
+screenshots/out-android/
+screenshots/out-android-raw/

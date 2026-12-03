@@ -4,7 +4,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:myt_flutter/core/android/android_notifications.dart';
 import 'package:myt_flutter/core/news/mosque_news.dart';
+import 'package:myt_flutter/core/prayer_widget_sync.dart';
 import 'package:myt_flutter/core/push/device_identity.dart';
 import 'package:myt_flutter/core/push/push_api.dart';
 import 'package:myt_flutter/core/reminder_sync.dart';
@@ -27,12 +29,14 @@ import 'package:myt_flutter/ui/components/app_row.dart';
 import 'package:myt_flutter/ui/components/island_tab_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// App Store screenshots (screenshots/take.sh on Codemagic's macOS machines).
+// App Store screenshots (screenshots/take.sh on Codemagic's macOS machines)
+// and Google Play screenshots (screenshots/take_android.sh, Android emulator).
 // The real app on live Supabase data, signed out, opened on one screen per
 // launch. take.sh writes `<shot> <lang>` to `tmp/shot_request` in the app's
 // data container before each launch (SIMCTL_CHILD_* variables never reached
 // the app on Codemagic), and photographs the simulator once `tmp/shot_ready`
-// exists. shot_ready holds the `<shot> <lang>` the app actually used, which
+// exists; take_android.sh does the same in the app's temp folder through
+// `adb shell run-as` (see [_shotDir]). shot_ready holds the `<shot> <lang>` the app actually used, which
 // take.sh compares with what it asked for, or `failed: <reason>` when the
 // screen can't be opened. Nothing is written to the database: no device
 // registration, no event view.
@@ -40,10 +44,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The raw screens (1.4.0). The App Store slides are composed from these
 /// (screenshots/compose.py): 01 prayer_light, 02 notifications, 03 the
 /// widgets (drawn, no screen), 04 times, 05 monthly, 06 news, 07 community +
-/// event, 08 donate, 09 marriage, 10 language + prayer_dark.
+/// event, 08 donate, 09 marriage, 10 language + prayer_dark. Android's
+/// slide 03 is the real home-screen widget instead (`widget`, Android only:
+/// screenshots/compose_android.py).
 const shots = [
   'prayer_light',
   'notifications',
+  'widget',
   'times',
   'monthly',
   'news',
@@ -62,6 +69,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final (shot, lang) = await _request();
 
+  // Saved as the member's choice too: code without a widget tree (the
+  // home-screen widget's texts, notifications) reads the saved language,
+  // not startApp's locale.
+  await LocaleStore.save(Locale(lang));
   final prefs = await SharedPreferences.getInstance();
   // The push pre-prompt never opens on its own after three "Not now"s.
   await prefs.setInt('push_prompt_dismissals', 3);
@@ -92,7 +103,7 @@ Future<void> main() async {
 Future<(String, String)> _request() async {
   try {
     final words = (await File(
-      '${Directory.systemTemp.path}/shot_request',
+      '${_shotDir()}/shot_request',
     ).readAsString()).trim().split(RegExp(r'\s+'));
     if (words.length == 2) return (words[0], words[1]);
   } catch (_) {
@@ -137,12 +148,18 @@ Future<void> _open(String shot, String lang) async {
       if (profile.mounted) unawaited(showRemindersSheet(profile));
     case 'times':
       await loaded(container.read(prayerProvider.future));
+      if (!container.read(prayerProvider).hasValue) {
+        return _ready('failed: no prayer times loaded');
+      }
       // Let the times card and the links card ease in before measuring.
       await Future<void>.delayed(const Duration(seconds: 2));
       final failure = await _scrollToTimes();
       if (failure != null) return _ready('failed: $failure');
     case 'monthly':
       await loaded(container.read(prayerProvider.future));
+      if (!container.read(prayerProvider).hasValue) {
+        return _ready('failed: no prayer times loaded');
+      }
       router.push('/prayer/monthly');
     case 'news':
       // The news DETAIL (photos and title), not the home section: the Prayer
@@ -206,6 +223,19 @@ Future<void> _open(String shot, String lang) async {
       }
     case 'prayer_light' || 'prayer_dark':
       await loaded(container.read(prayerProvider.future));
+      if (!container.read(prayerProvider).hasValue) {
+        return _ready('failed: no prayer times loaded');
+      }
+    case 'widget':
+      // Android only: take_android.sh pinned both widgets to the launcher and
+      // photographs the home screen once this run has written their data, in
+      // this language, from live rows (the same code as a member's launch).
+      if (!isAndroidApp) return _ready('failed: the widget shot is Android only');
+      await loaded(container.read(prayerProvider.future));
+      if (!container.read(prayerProvider).hasValue) {
+        return _ready('failed: no prayer times loaded');
+      }
+      await PrayerWidgetSync.sync();
     default:
       return _ready('failed: unknown shot "$shot"');
   }
@@ -270,7 +300,10 @@ Future<String?> _scrollToTimes() async {
   if (_rect(header).top < top - 1) {
     return '"${l.todayAtTheMosque}" is under the status bar';
   }
-  if (_rect(links).bottom > bottom) {
+  // The whole links card on iOS's tall screen; on Android's 9:16 screen
+  // (411 × 731 dp) the times card and the links card's top, so it shows
+  // that more follows.
+  if ((isAndroidApp ? _rect(links).top + 56 : _rect(links).bottom) > bottom) {
     return 'the links card is under the tab bar';
   }
   return null;
@@ -297,10 +330,15 @@ Rect _rect(Element element) {
 /// (`failed: …`). Written aside and renamed, so take.sh never reads it
 /// half-written.
 Future<void> _ready(String status) async {
-  final temp = Directory.systemTemp.path;
+  final temp = _shotDir();
   final ready = await File('$temp/shot_ready.part').writeAsString(status);
   await ready.rename('$temp/shot_ready');
 }
+
+/// Where shot_request and shot_ready live: iOS's `tmp` in the data
+/// container; on Android, the folder Flutter gives as the system temp
+/// (the app's `code_cache`), which take_android.sh reaches with run-as.
+String _shotDir() => Directory.systemTemp.path;
 
 /// The device RPCs, answered as if offline, so a screenshot run never adds
 /// a device to push_devices.

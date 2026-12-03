@@ -385,6 +385,18 @@ widgets, iqamah/Jumu'ah, monthly, news, community + event, donate, marriage/fune
 1.0.x set's, measured from its PNGs; Inter stands in for SF Pro; the widget slide is drawn, not captured. Images never go
 into git.
 
+## Google Play screenshots (branch `screenshots-android`)
+
+Phone, 1080×1920 (9:16), en + tr + fr, workflow `screenshots-android` (mac_mini_m2, arm64 Android 14 emulator, started by hand
+in YAML mode; steps in `docs/ANDROID_RELEASE.md` §7). Same entry point and handshake as the App Store set (`screenshots/main.dart`;
+on Android the files are in `code_cache`, through `run-as`). `screenshots/take_android.sh` writes the AVD by hand (exactly
+1080×1920, 420 dpi), uses gesture navigation and SystemUI demo mode, and fails on any size other than 1080×1920. Slide 03 is the
+real widget: the debug-only `WidgetPinActivity` pins both widgets (before exact alarms are allowed, or the ticking countdown
+keeps uiautomator from reading the launcher's sheet), the script taps "Add to home screen" and photographs the launcher's second
+page, where the Pixel launcher puts them. The entry point saves the shot's language with `LocaleStore`, which the widget reads.
+`screenshots/compose_android.py` reuses compose.py's captions and helpers, with an Android frame (no notch or island); slide 03's
+subtitle differs because Android has no lock-screen widgets. Output RGB, no alpha, ≤ 8 MB (checked). Images never go into git.
+
 ## Release checklist
 
 Full guide: `docs/RELEASE.md`.

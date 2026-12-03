@@ -205,19 +205,30 @@ Future<void> _open(String shot, String lang) async {
       if (profile.mounted) unawaited(showDonateSheet(profile));
     case 'language':
       router.go('/profile');
-      await Future<void>.delayed(const Duration(seconds: 1));
-      final profile = rootNavigatorKey.currentContext!;
-      if (profile.mounted) unawaited(showLanguageSheet(profile));
-      await Future<void>.delayed(const Duration(seconds: 1));
-      final rows = _elements()
+      // On a slow emulator the tab switch can outlast a fixed delay: open the
+      // sheet, wait up to 7.5 s for its rows, and open it once more if not.
+      const langs = ['English', 'Türkçe', 'Français'];
+      Set<String> rows() => _elements()
           .map((e) => e.widget)
           .whereType<AppListRow>()
           .map((r) => r.title)
           .toSet();
-      final missing = [
-        for (final lang in const ['English', 'Türkçe', 'Français'])
-          if (!rows.contains(lang)) lang,
-      ];
+      var missing = langs;
+      for (var attempt = 0; attempt < 2 && missing.isNotEmpty; attempt++) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        final profile = rootNavigatorKey.currentContext!;
+        if (profile.mounted) unawaited(showLanguageSheet(profile));
+        for (var i = 0; i < 15 && missing.isNotEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          final shown = rows();
+          missing = [
+            for (final l in langs)
+              if (!shown.contains(l)) l,
+          ];
+        }
+      }
+      // Let the sheet finish sliding in.
+      await Future<void>.delayed(const Duration(milliseconds: 800));
       if (missing.isNotEmpty) {
         return _ready('failed: language sheet lacks ${missing.join(', ')}');
       }

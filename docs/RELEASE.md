@@ -4,7 +4,7 @@ The iOS app is built on Codemagic, because this project is developed without a M
 
 ## 1. Version and build numbers
 
-- `pubspec.yaml` has `version: 1.4.0+1`. **You only bump the part before the `+`** (the version name).
+- `pubspec.yaml` has `version: 1.5.0+1`. **You only bump the part before the `+`** (the version name).
 - Codemagic auto-increments the build number and ignores the `+1`. The widget extension takes the same numbers.
 - App Store Connect refuses a build number it has already seen, so never set one by hand.
 

@@ -8,7 +8,7 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 
 | Stage | What | Status |
 |---|---|---|
-| 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Code ready; `siri-check` and TestFlight pending |
+| 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | `siri-check` and the release build passed; TestFlight (1.5.0) pending |
 | 1 | One menu: the Appearance row in Settings | Not started |
 | 2 | Sheets | Not started |
 | 3 | Tab bar | Not started |

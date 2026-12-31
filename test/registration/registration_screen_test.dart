@@ -348,7 +348,7 @@ void main() {
       await tester.tap(no);
       await tester.pumpAndSettle();
       expect(typing(), isFalse);
-      expect(tester.getSemantics(no), containsSemantics(isSelected: true));
+      expect(tester.getSemantics(no), isSemantics(isSelected: true));
     }, variant: ios);
 
     testWidgets('return: Next through the details, Done only on the last text field', (

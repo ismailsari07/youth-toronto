@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.text('Option 2'));
     await tester.pump();
     expect(sent.last, 'o_2');
-    expect(tester.getSemantics(find.text('Option 2')), containsSemantics(isChecked: true));
+    expect(tester.getSemantics(find.text('Option 2')), isSemantics(isChecked: true));
   });
 
   testWidgets('single choice, more than 6 options: a sheet', (tester) async {
@@ -158,12 +158,12 @@ void main() {
   testWidgets('yes/no: neither chosen at first; No sends false', (tester) async {
     await pump(tester, question(QuestionType.yesNo, required: true));
     for (final label in ['Yes', 'No']) {
-      expect(tester.getSemantics(find.text(label)), containsSemantics(isSelected: false));
+      expect(tester.getSemantics(find.text(label)), isSemantics(isSelected: false));
     }
     await tester.tap(find.text('No'));
     await tester.pump();
     expect(sent.last, false);
-    expect(tester.getSemantics(find.text('No')), containsSemantics(isSelected: true));
+    expect(tester.getSemantics(find.text('No')), isSemantics(isSelected: true));
   });
 
   testWidgets('date: the system picker, sent as YYYY-MM-DD, shown with the year', (tester) async {

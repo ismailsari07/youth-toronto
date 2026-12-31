@@ -49,7 +49,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final visible = TickerMode.of(context);
+    final visible = TickerMode.valuesOf(context).enabled;
     if (visible && !_visible && _segmentNow() == CommunitySegment.announcements) {
       _markSeenSoon();
     }

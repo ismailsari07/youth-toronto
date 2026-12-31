@@ -67,7 +67,7 @@ class _MoonCountdownCardState extends State<MoonCountdownCard> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final onscreen = TickerMode.of(context);
+    final onscreen = TickerMode.valuesOf(context).enabled;
     if (onscreen != _onscreen) {
       _onscreen = onscreen;
       // Coming back from a hidden tab, the digits are stale by however long

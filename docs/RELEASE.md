@@ -35,14 +35,14 @@ This is the only place the App Intents, SwiftUI and `AppDelegate` code gets comp
 
 It runs the Flutter tests, a simulator build and the Swift tests. It also checks the built app for the shortcuts, weak-linked `AppIntents`, translations and scene manifest, and launches it on a simulator. `WARNING` in the launch step means the app stayed running but the scene path wasn't confirmed.
 
-`siri-check` uses `xcode: latest`, which can differ from the release build's pinned Xcode.
+`siri-check` pins the same Flutter and Xcode as the release build. Change them together.
 
 ## 5. Release build
 
 This lives in the **Workflow Editor** app, not in `codemagic.yaml`.
 
-- **Flutter:** 3.38.5.
-- **Xcode:** pinned to 26.6, the version of the last successful builds. Change it on purpose, as its own step, followed by a full TestFlight round.
+- **Flutter:** 3.50.4.
+- **Xcode:** pinned to 27.2. Flutter builds with Xcode 27 from 3.44.8 on, and Apple requires the iOS 27 SDK from April 2027. The last builds before this pair were Flutter 3.38.5 with Xcode 26.6: to undo the upgrade, set both back and revert its commit (pdfrx no longer resolves on 3.38.5). Change either on purpose, as its own step, followed by a full TestFlight round.
 - **Publishing:** upload to App Store Connect for **TestFlight only**. Don't submit to App Store review automatically.
 - **Siri:** the App ID `ca.papemosque.app` must have the **SiriKit** capability (Apple Developer → Identifiers), so the profile carries `com.apple.developer.siri`. Without it the archive fails at signing; with it missing from the app, every shortcut crashes. After turning it on, delete the old profile so a new one is created.
 - **Push:** the signed app must have `aps-environment = production`. If push is missing, the provisioning profile predates it: delete the old profile so a new one is created.
@@ -120,7 +120,7 @@ Nothing is wrong with the code. The Account Holder accepts the new agreement at 
 - [ ] Codemagic app switched back to Workflow Editor, settings intact
 
 **TestFlight**
-- [ ] Release build uses the pinned Xcode (26.6) and uploads to TestFlight only
+- [ ] Release build uses the pinned Flutter (3.50.4) and Xcode (27.2) and uploads to TestFlight only
 - [ ] SiriKit on the App ID; a Siri question answered on the TestFlight build without a crash
 - [ ] 1.4.0: email templates and Redirect URL set in Supabase, "Confirm email" still **off**
 - [ ] Internal round passed on a real phone

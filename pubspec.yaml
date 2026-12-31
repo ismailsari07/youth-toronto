@@ -50,7 +50,9 @@ dependencies:
   file_picker: ^13.1.0
   image_picker: ^1.2.3
   image: ^4.10.1
-  pdfrx: ^2.2.24
+  # 2.4.8 is the first 2.x line that compiles with Dart 3.14; from 2.5 on it uses
+  # material_ui, which this app hasn't moved to (see analysis_options.yaml).
+  pdfrx: '>=2.4.8 <2.5.0'
   package_info_plus: ^10.2.2
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
@@ -76,6 +78,12 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Still CocoaPods (ios/Podfile). Flutter turned Swift Package Manager on by
+  # default and would rewrite the Xcode project during the build; moving to it
+  # is its own step.
+  config:
+    enable-swift-package-manager: false
+
   generate: true
 
   # The following line ensures that the Material Icons font is

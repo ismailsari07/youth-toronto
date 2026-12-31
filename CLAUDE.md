@@ -1,6 +1,6 @@
 # Pape Mosque app (youth-toronto)
 
-Flutter 3.38.5 · Riverpod · go_router · supabase_flutter. iOS, built on Codemagic, shipped through TestFlight.
+Flutter 3.50.4 · Riverpod · go_router · supabase_flutter. iOS, built on Codemagic, shipped through TestFlight.
 Three tabs: Prayer (home), Community (events + announcements), Profile.
 
 ## Shared context lives in the admin panel
@@ -277,7 +277,7 @@ Code: `ios/Runner/Siri/`, `lib/core/siri_data_sync.dart`, `lib/core/siri_bridge.
 
 ## UIScene lifecycle (since 1.4.0)
 
-Apple requires it from Xcode 27: an app built with that SDK without UIScene fails at launch. Flutter's official migration, on
+Apple requires it from Xcode 27: an app built with that SDK without UIScene fails at launch. Flutter's official migration, made on
 3.38.5: `UIApplicationSceneManifest` in `Info.plist` with the stock `FlutterSceneDelegate` and no `SceneDelegate` of our own.
 `AppDelegate` is a `FlutterImplicitEngineDelegate`: plugins and the three channels are registered in
 `didInitializeImplicitFlutterEngine`; only the notification delegate is set in `didFinishLaunching`. Launch options are nil
@@ -315,6 +315,21 @@ English "4:55 PM", Turkish "16:55" (morning "05:43"), French "16 h 55" (no-break
 `clockText` in `lib/shared/formatters.dart`, behind `prayerClockText` and `eventTime`; the widget and Siri get its text from
 Flutter. Display only: instants and scheduling never read it (`test/l10n/clock_format_test.dart`, DST days included).
 `french_layout_test.dart` fails on a 12-hour or colon time on any French screen. Free text from the panel isn't converted.
+
+## Flutter and Xcode versions
+
+Flutter 3.50.4 with Xcode 27.2, the same pair in `codemagic.yaml` and the release build. Three things were left out of the
+upgrade on purpose; each is its own step:
+
+- Swift Package Manager is off (`flutter: config:` in `pubspec.yaml`): the iOS project is still CocoaPods.
+- `package:flutter/material.dart` and `cupertino.dart` stay, though deprecated since 3.47 for `material_ui`/`cupertino_ui`: go_router and
+  other packages use Flutter's own copy. `deprecated_member_use` is off in `analysis_options.yaml` because of it, so analyze hides
+  other deprecations too.
+- pdfrx stays below 2.5, which needs `material_ui`.
+
+## Native iOS components
+
+Real UIKit/SwiftUI menus, sheets and tab bar. The approved plan, its decisions and each stage's status: `docs/NATIVE-UI.md`.
 
 ## Release checklist
 

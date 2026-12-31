@@ -1,0 +1,45 @@
+# Native iOS components
+
+Approved by the owner on 2026-12-31. One stage at a time: each gets its own TestFlight round, and the next starts only after the owner accepts it.
+
+**Rule:** iOS draws the component. No imitation, shader, `BackdropFilter` or glass painted by Flutter. What can't be done exactly is said, not faked.
+
+## Status
+
+| Stage | What | Status |
+|---|---|---|
+| 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Code ready; `siri-check` and TestFlight pending |
+| 1 | One menu: the Appearance row in Settings | Not started |
+| 2 | Sheets | Not started |
+| 3 | Tab bar | Not started |
+| - | Dynamic Island | Dropped |
+
+## Decisions
+
+- **Our own code, no package.** `cupertino_native_better` 2.26.2 draws menus and the tab bar with Flutter on iOS 15–25, which breaks the rule, and brings about 53,000 lines plus SVGKit.
+- **Bridge:** a `MethodChannel`, like the app's other ones. Dart sends translated texts and ids; Swift returns the chosen id or an event. Riverpod keeps the state. Registration runs in `didInitializeImplicitFlutterEngine` and must be repeatable.
+- **Menus:** `UIButton` + `UIMenu` in a `UiKitView`. Appearance, language and the registration form's long single choice become menus on iOS. Donate stays a sheet (decided in 1.0.7).
+- **Sheets:** `UISheetPresentationController` with SwiftUI content. Flutter content would need a second engine: another isolate, no shared Riverpod state, a second Supabase session, plugins registered twice.
+- **Tab bar:** `UITabBar` in a `UiKitView`. Not possible: minimize on scroll, the bottom accessory and the automatic scroll edge effect, which need `UITabBarController` and a native scroll view.
+- **Look:** iOS's standard look with only the tint in the app's green. The sheets lose their custom cards.
+- **Below iOS 26:** the same UIKit components in their older look. iOS 15 has only medium and large sheets.
+- **Android:** the current Flutter sheets, and an opaque Material `NavigationBar` for the tab bar.
+- **`StickyBottomBar`:** its blur goes too; it becomes opaque.
+- **Dynamic Island dropped:** the only candidate, a countdown to the next prayer, is covered by the widget and the reminders. A Live Activity ends after 8 hours, and moving to the next prayer needs a push; a late one would show an old time, against the "never a wrong time" rule.
+
+## Risks to check on the phone
+
+- VoiceOver touch exploration doesn't reach a platform view that shares its area with a scrolling list (flutter/flutter#194389, open). Each one gets a labelled `Semantics` node.
+- Touches on a menu button inside a scrolling list (`UiKitViewGestureBlockingPolicy`).
+- Frame times on Prayer: the moon animates all the time under the tab bar's platform view.
+- Flutter can't draw over a native sheet, so sheets come before the tab bar and only one is open at a time.
+- The in-app appearance must reach iOS (`overrideUserInterfaceStyle`).
+
+## Acceptance
+
+Tested by the owner on an iPhone with iOS 26 or later, through Codemagic and TestFlight. There is no older iPhone to test on, so the iOS 15–25 look is only checked on simulators.
+
+- **Stage 0:** tests and `siri-check` green. On the phone: push, Siri, the widget's link, Sign in with Apple, prayer reminders, and opening a PDF in the marriage service (its viewer was upgraded).
+- **Stage 1:** icons, a separator and the selected mark; submenu and destructive style on a TestFlight-only test row. Opens 20 times out of 20, press-drag-release selects, the list still scrolls from the row. Light/dark, TR/EN/FR, large text and VoiceOver. If it fails, the plan stops here.
+- **Stage 2:** dragging a sheet closed returns the right result ("Not now" for the push prompt). Donate opens Safari after the sheet closes. The keyboard covers neither field nor button. Siri's donate shortcut opens the same sheet.
+- **Stage 3:** the glass shows live content and its rim isn't cut off. No flicker on page pushes, the Community tab hides and returns, the unread mark shows. Frame times not clearly worse than today. VoiceOver finds all three tabs by swiping and by touch. If performance or VoiceOver fails, it doesn't ship.

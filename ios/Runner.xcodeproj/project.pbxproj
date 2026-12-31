@@ -11,6 +11,10 @@
 		AE1FAF01E269AE79C7D63AFC /* SiriLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B132B74A1CF5590AB4C8E4A /* SiriLogic.swift */; };
 		40885522E6E1C240D8CB20B4 /* SiriText.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52F7B2F6E495971E5F5D568 /* SiriText.swift */; };
 		EE42AD849DD01616F77E10FA /* SiriCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CD8111F674BC10AC16CF12F /* SiriCardView.swift */; };
+		A7E0000000000000000000B1 /* MenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F1 /* MenuBuilder.swift */; };
+		A7E0000000000000000000B2 /* MenuButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F2 /* MenuButtonView.swift */; };
+		A7E0000000000000000000B3 /* NativeUIBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F3 /* NativeUIBridge.swift */; };
+		A7E0000000000000000000B4 /* NativeMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F4 /* NativeMenuTests.swift */; };
 		3589C670B0385353A1D129C2 /* SiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF28901EAF3D68D3C434D5C /* SiriIntents.swift */; };
 		ACCEC10BB931233B181E62D4 /* PapeShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C68FC8CAE8B03238EA8A05 /* PapeShortcuts.swift */; };
 		7923AF0F88F7E39DD58B9E63 /* SiriLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1542ED2D6D718DC24E415BA4 /* SiriLogicTests.swift */; };
@@ -77,6 +81,10 @@
 		0B132B74A1CF5590AB4C8E4A /* SiriLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriLogic.swift; sourceTree = "<group>"; };
 		E52F7B2F6E495971E5F5D568 /* SiriText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriText.swift; sourceTree = "<group>"; };
 		2CD8111F674BC10AC16CF12F /* SiriCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriCardView.swift; sourceTree = "<group>"; };
+		A7E0000000000000000000F1 /* MenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBuilder.swift; sourceTree = "<group>"; };
+		A7E0000000000000000000F2 /* MenuButtonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuButtonView.swift; sourceTree = "<group>"; };
+		A7E0000000000000000000F3 /* NativeUIBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeUIBridge.swift; sourceTree = "<group>"; };
+		A7E0000000000000000000F4 /* NativeMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMenuTests.swift; sourceTree = "<group>"; };
 		BBF28901EAF3D68D3C434D5C /* SiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriIntents.swift; sourceTree = "<group>"; };
 		04C68FC8CAE8B03238EA8A05 /* PapeShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapeShortcuts.swift; sourceTree = "<group>"; };
 		1542ED2D6D718DC24E415BA4 /* SiriLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriLogicTests.swift; sourceTree = "<group>"; };
@@ -133,6 +141,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A7E0000000000000000000D1 /* NativeUI */ = {
+			isa = PBXGroup;
+			children = (
+				A7E0000000000000000000F1 /* MenuBuilder.swift */,
+				A7E0000000000000000000F2 /* MenuButtonView.swift */,
+				A7E0000000000000000000F3 /* NativeUIBridge.swift */,
+			);
+			path = NativeUI;
+			sourceTree = "<group>";
+		};
 		813966956EDF48CA99AB527A /* Siri */ = {
 			isa = PBXGroup;
 			children = (
@@ -163,6 +181,7 @@
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 				1542ED2D6D718DC24E415BA4 /* SiriLogicTests.swift */,
+				A7E0000000000000000000F4 /* NativeMenuTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -207,6 +226,7 @@
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				813966956EDF48CA99AB527A /* Siri */,
+				A7E0000000000000000000D1 /* NativeUI */,
 				47D67F4933CBA558DC1E67DD /* AppShortcuts.strings */,
 				1875C67CDB916F6EC7A4EDEF /* Localizable.strings */,
 				A1F0C0D22E5F4A0100B7D3E1 /* InfoPlist.strings */,
@@ -408,6 +428,7 @@
 			files = (
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
 				7923AF0F88F7E39DD58B9E63 /* SiriLogicTests.swift in Sources */,
+				A7E0000000000000000000B4 /* NativeMenuTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -420,6 +441,9 @@
 				AE1FAF01E269AE79C7D63AFC /* SiriLogic.swift in Sources */,
 				40885522E6E1C240D8CB20B4 /* SiriText.swift in Sources */,
 				EE42AD849DD01616F77E10FA /* SiriCardView.swift in Sources */,
+				A7E0000000000000000000B1 /* MenuBuilder.swift in Sources */,
+				A7E0000000000000000000B2 /* MenuButtonView.swift in Sources */,
+				A7E0000000000000000000B3 /* NativeUIBridge.swift in Sources */,
 				3589C670B0385353A1D129C2 /* SiriIntents.swift in Sources */,
 				ACCEC10BB931233B181E62D4 /* PapeShortcuts.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

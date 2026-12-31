@@ -8,8 +8,8 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 
 | Stage | What | Status |
 |---|---|---|
-| 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | `siri-check` and the release build passed; TestFlight (1.5.0) pending |
-| 1 | One menu: the Appearance row in Settings | Not started |
+| 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
+| 1 | One menu: the Appearance row in Settings | Code ready; `siri-check` and TestFlight pending |
 | 2 | Sheets | Not started |
 | 3 | Tab bar | Not started |
 | - | Dynamic Island | Dropped |
@@ -26,6 +26,17 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 - **Android:** the current Flutter sheets, and an opaque Material `NavigationBar` for the tab bar.
 - **`StickyBottomBar`:** its blur goes too; it becomes opaque.
 - **Dynamic Island dropped:** the only candidate, a countdown to the next prayer, is covered by the widget and the reminders. A Live Activity ends after 8 hours, and moving to the next prayer needs a push; a late one would show an old time, against the "never a wrong time" rule.
+
+## Stage 1: the menu
+
+Swift in `ios/Runner/NativeUI/`, Dart in `lib/ui/native/`, tests in `test/native/` and `ios/RunnerTests/NativeMenuTests.swift`.
+
+- `NativeMenuRow`: Flutter draws the row's icon and title; a `UIButton` over the whole row draws the value and chevrons and opens the `UIMenu`. Each button has its own channel, `ca.papemosque.app/menu_button/<id>`: `update` to iOS, `select` back.
+- **Touches:** Flutter's default `eager` policy plus a 150 ms hold, which is what `UIScrollView` does. A finger that moves at once scrolls the list; one that lifts or rests goes to the button, still down, so press-slide-release works.
+- **VoiceOver:** one Flutter node with label and value and no tap action. VoiceOver then taps the screen there, which opens the menu.
+- **Appearance:** the in-app choice is set on the app's window (`NativeUi.setAppearance`), so it also reaches the keyboard and system sheets.
+- **Only in Settings.** Profile's Appearance row keeps the sheet until stage 3, because it scrolls under the blurred tab bar.
+- **Test rows** "Menü testi A" (`eager`) and "B" (`doNotBlockGesture`) in Settings, on TestFlight and debug only. Remove `native_menu_test_rows.dart` once the stage is accepted.
 
 ## Risks to check on the phone
 

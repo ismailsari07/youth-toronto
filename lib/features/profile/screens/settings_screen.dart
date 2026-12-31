@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show UiKitViewGestureBlockingPolicy;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,7 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/content_provider.dart';
 import '../../../shared/providers/push_provider.dart';
+import '../../../shared/providers/reminders_provider.dart';
 import '../../prayer/widgets/reminders_sheet.dart';
 import '../../../theme/app_icon.dart';
 import '../../../theme/app_theme.dart';
@@ -17,10 +19,12 @@ import '../../../ui/components/app_controls.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_scaffolding.dart';
 import '../../../ui/components/motion.dart';
+import '../../../ui/native/native_ui.dart';
 import '../../push/push_widgets.dart';
 import '../widgets/about_sheet.dart';
 import '../widgets/appearance_sheet.dart';
 import '../widgets/language_sheet.dart';
+import '../widgets/native_menu_test_rows.dart';
 
 /// Spec §7.10. Notifications: the two push switches (since 1.0.8, where
 /// push runs) and the prayer reminders while their flag is on. A dead
@@ -38,6 +42,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final user = ref.watch(currentUserProvider);
     final push = ref.watch(pushProvider);
     final version = ref.watch(appVersionProvider);
+    final testMenus = NativeUi.supported &&
+        (ref.watch(testLinesVisibleProvider).valueOrNull ?? false);
     final l = context.l10n;
 
     return Scaffold(
@@ -107,7 +113,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 GroupedRows(
                   rows: [
                     const LanguageRow(),
-                    const AppearanceRow(divided: true),
+                    const AppearanceRow(divided: true, nativeMenu: true),
                     AppListRow(
                       divided: true,
                       icon: AppIcons.pin,
@@ -123,6 +129,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       trailing: const RowChevron(),
                       onTap: () => showAboutSheet(context),
                     ),
+                    // TestFlight and debug only, never the App Store.
+                    if (testMenus) ...const [
+                      NativeMenuTestRow(
+                        name: 'Menü testi A',
+                        policy: UiKitViewGestureBlockingPolicy.eager,
+                      ),
+                      NativeMenuTestRow(
+                        name: 'Menü testi B',
+                        policy: UiKitViewGestureBlockingPolicy.doNotBlockGesture,
+                      ),
+                    ],
                   ],
                 ),
                 if (user != null) ...[

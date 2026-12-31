@@ -31,6 +31,7 @@ import 'shared/providers/push_provider.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_provider.dart';
 import 'ui/components/app_text_input.dart';
+import 'ui/native/native_ui.dart';
 
 /// Retries a saved Apple name. A variable only so tests can replace it.
 @visibleForTesting
@@ -160,6 +161,12 @@ class _MytAppState extends ConsumerState<MytApp> {
       );
     });
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    // What iOS draws itself (menus) follows the in-app appearance too.
+    ref.listenManual(
+      themeModeProvider,
+      (_, mode) => NativeUi.setAppearance(mode),
+      fireImmediately: true,
+    );
     // The server links this device to whoever registered it last
     // (push_devices.user_id): tell it after every sign-in and sign-out.
     ref.listenManual(authStateProvider, (_, next) {

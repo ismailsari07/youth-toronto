@@ -16,6 +16,7 @@ import WidgetKit
   private var soundChannel: FlutterMethodChannel?
   private var siriChannel: FlutterMethodChannel?
   private var siriObserver: NSObjectProtocol?
+  private var nativeUI: NativeUIBridge?
   private var previewPlayer: AVAudioPlayer?
 
   override func application(
@@ -37,6 +38,7 @@ import WidgetKit
     registerPrayerWidgetBridge(messenger)
     registerNotificationSoundBridge(messenger)
     registerSiriBridge(messenger)
+    nativeUI = NativeUIBridge(registrar: engineBridge.applicationRegistrar)
     #if DEBUG
     // tool/check_simulator_launch.sh looks for this line.
     NSLog("PapeScene: Flutter engine ready")

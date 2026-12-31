@@ -8,18 +8,58 @@ import '../../../theme/app_tokens.dart';
 import '../../../theme/theme_mode_provider.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_sheet.dart';
+import '../../../ui/native/native_menu.dart';
+import '../../../ui/native/native_ui.dart';
 
 /// The Appearance row, on Profile and in Settings. Trailing text is the
 /// member's choice: System, Light or Dark.
 class AppearanceRow extends ConsumerWidget {
-  const AppearanceRow({super.key, this.divided = false});
+  const AppearanceRow({
+    super.key,
+    this.divided = false,
+    this.nativeMenu = false,
+  });
 
   final bool divided;
+
+  /// On iOS, open UIKit's own menu instead of the sheet. Settings only for
+  /// now: Profile's row sits under the blurred tab bar until that is native
+  /// too (docs/NATIVE-UI.md).
+  final bool nativeMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final mode = ref.watch(themeModeProvider);
+    if (nativeMenu && NativeUi.supported) {
+      NativeMenuItem item(ThemeMode m, String icon, {String? subtitle}) =>
+          NativeMenuItem(
+            id: m.name,
+            title: _label(l, m),
+            subtitle: subtitle,
+            icon: icon,
+            selected: m == mode,
+          );
+      return NativeMenuRow(
+        divided: divided,
+        icon: AppIcons.appearance,
+        title: l.appearance,
+        value: _label(l, mode),
+        sections: [
+          [
+            item(
+              ThemeMode.system,
+              'circle.lefthalf.filled',
+              subtitle: l.appearanceSystemDetail,
+            ),
+          ],
+          [item(ThemeMode.light, 'sun.max'), item(ThemeMode.dark, 'moon')],
+        ],
+        onSelected: (id) => ref
+            .read(themeModeProvider.notifier)
+            .set(ThemeMode.values.byName(id)),
+      );
+    }
     return AppListRow(
       divided: divided,
       icon: AppIcons.appearance,

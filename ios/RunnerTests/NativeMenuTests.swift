@@ -23,7 +23,9 @@ final class NativeMenuTests: XCTestCase {
     XCTAssertTrue(first.options.contains(.displayInline))
     let system = try XCTUnwrap(first.children.first as? UIAction)
     XCTAssertEqual(system.title, "Sistem")
-    XCTAssertEqual(system.subtitle, "Telefonu izler")
+    if #available(iOS 16.0, *) {
+      XCTAssertEqual(system.subtitle, "Telefonu izler")
+    }
     XCTAssertEqual(system.state, .on)
     XCTAssertNotNil(system.image)
 

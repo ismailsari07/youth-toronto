@@ -47,7 +47,10 @@ enum MenuBuilder {
       attributes: item["destructive"] as? Bool == true ? .destructive : [],
       state: item["selected"] as? Bool == true ? .on : .off
     ) { _ in onSelect(id) }
-    action.subtitle = item["subtitle"] as? String
+    // iOS 15 menus have no second line.
+    if #available(iOS 16.0, *) {
+      action.subtitle = item["subtitle"] as? String
+    }
     return action
   }
 }

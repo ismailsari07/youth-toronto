@@ -47,13 +47,16 @@ workflows:
         script: |
           set -e
           device=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
+          import json, re, sys
           runtimes = json.load(sys.stdin)['devices']
-          for runtime in sorted(runtimes, reverse=True):
-              for d in runtimes[runtime]:
-                  if d['name'].startswith('iPhone'):
-                      print(d['udid'])
-                      raise SystemExit
+          # An ordinary iPhone first: the pictures should look like most phones.
+          for pattern in (r'iPhone \d+( Pro)?$', r'iPhone'):
+              for runtime in sorted(runtimes, reverse=True):
+                  for d in runtimes[runtime]:
+                      if re.match(pattern, d['name']):
+                          print(d['name'], runtime, file=sys.stderr)
+                          print(d['udid'])
+                          raise SystemExit
           ")
           echo "Testing on $device"
           xcodebuild test \

@@ -229,7 +229,7 @@ final class SheetController: UINavigationController, UISheetPresentationControll
         // As high as the picker: the calendar doesn't fit half a small phone.
         if #available(iOS 16.0, *) {
           presentation.detents = [.custom { context in
-            min(date.wheels ? 380 : 500, context.maximumDetentValue)
+            min(date.wheels ? 380 : 550, context.maximumDetentValue)
           }]
         } else {
           presentation.detents = [date.wheels ? .medium() : .large()]

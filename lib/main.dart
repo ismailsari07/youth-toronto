@@ -31,6 +31,7 @@ import 'shared/providers/push_provider.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_provider.dart';
 import 'ui/components/app_text_input.dart';
+import 'ui/native/native_sheet.dart';
 import 'ui/native/native_ui.dart';
 
 /// Retries a saved Apple name. A variable only so tests can replace it.
@@ -228,6 +229,7 @@ class _MytAppState extends ConsumerState<MytApp> {
   /// A tapped notification: its event or announcement over the current
   /// screen, or the Community tab when it links to neither.
   void _openFromNotification(String path) {
+    NativeSheet.dismiss();
     if (path == '/community') {
       router.go(path);
     } else {

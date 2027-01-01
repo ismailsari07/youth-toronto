@@ -11,17 +11,58 @@ import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
 import '../../ui/components/app_row.dart';
 import '../../ui/components/app_sheet.dart';
+import '../../ui/native/native_sheet.dart';
+import '../../ui/native/native_ui.dart';
 
 /// The donate sheet, opened by the Donate pill on Prayer and the Donate row on
 /// Profile: one row per active fund, then "All donation options". Every row
 /// closes the sheet and opens the website in Safari; Apple requires
 /// donations to happen outside the app, so there is no form or web view
 /// here. With no funds (first launch offline), only "All donation options"
-/// shows.
-Future<void> showDonateSheet(BuildContext context) {
+/// shows. On iOS it is iOS's own sheet (docs/NATIVE-UI.md).
+Future<void> showDonateSheet(BuildContext context) async {
+  if (NativeUi.supported) {
+    try {
+      return await _showNative(context);
+    } catch (_) {
+      // iOS couldn't show its sheet: ours still lets the member donate.
+      if (!context.mounted) return;
+    }
+  }
   return showAppSheet<void>(
     context: context,
     builder: (_) => const DonateSheet(),
+  );
+}
+
+Future<void> _showNative(BuildContext context) async {
+  final l = context.l10n;
+  final lang = Localizations.localeOf(context).languageCode;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final funds = container.read(donationFundsProvider);
+  final base = container.read(contentProvider).links.donation;
+  // Not a slug: those are lower-case words.
+  const all = '*';
+
+  final choice = await NativeSheet.showList(
+    title: l.donation,
+    note: l.donateSheetNote,
+    sections: [
+      if (funds.isNotEmpty)
+        [
+          for (final fund in funds)
+            NativeSheetRow(
+              id: fund.slug,
+              title: fund.titleIn(lang),
+              icon: 'heart',
+            ),
+        ],
+      [NativeSheetRow(id: all, title: l.allDonationOptions, icon: 'globe')],
+    ],
+  );
+  if (choice == null) return;
+  await _launch(
+    DonationFunds.pageUri(base, fund: choice == all ? null : choice),
   );
 }
 

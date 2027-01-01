@@ -64,7 +64,6 @@ class NativeMenuRow extends StatefulWidget {
     required this.sections,
     required this.onSelected,
     this.divided = false,
-    this.gestureBlockingPolicy = UiKitViewGestureBlockingPolicy.eager,
   });
 
   static const viewType = 'ca.papemosque.app/menu_button';
@@ -82,7 +81,6 @@ class NativeMenuRow extends StatefulWidget {
   final List<List<NativeMenuItem>> sections;
   final ValueChanged<String> onSelected;
   final bool divided;
-  final UiKitViewGestureBlockingPolicy gestureBlockingPolicy;
 
   @override
   State<NativeMenuRow> createState() => _NativeMenuRowState();
@@ -174,7 +172,7 @@ class _NativeMenuRowState extends State<NativeMenuRow> {
               viewType: NativeMenuRow.viewType,
               creationParams: _args,
               creationParamsCodec: const StandardMessageCodec(),
-              gestureBlockingPolicy: widget.gestureBlockingPolicy,
+              gestureBlockingPolicy: UiKitViewGestureBlockingPolicy.eager,
               gestureRecognizers: _touchHold,
               onPlatformViewCreated: _created,
             ),

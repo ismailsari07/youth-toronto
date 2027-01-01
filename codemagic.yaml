@@ -13,6 +13,9 @@ workflows:
       xcode: 27.2
       cocoapods: default
     # No triggering section: it runs only when started by hand.
+    artifacts:
+      # Pictures of the native sheets, taken by NativeSheetTests.
+      - /tmp/native-ui/*.png
     scripts:
       - name: Get packages
         script: flutter pub get

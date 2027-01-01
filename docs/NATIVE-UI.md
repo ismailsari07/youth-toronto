@@ -9,8 +9,8 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 | Stage | What | Status |
 |---|---|---|
 | 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
-| 1 | One menu: the Appearance row (Profile and Settings) | `siri-check` passed; TestFlight pending |
-| 2 | Sheets | Not started |
+| 1 | One menu: the Appearance row (Profile and Settings) | Accepted by the owner on 2027-01-01 (1.5.0 on TestFlight) |
+| 2 | Sheets: Donate first, then the simple ones, add name, reminders | Donate: code ready, TestFlight pending; the rest not started |
 | 3 | Tab bar | Not started |
 | - | Dynamic Island | Dropped |
 
@@ -36,7 +36,15 @@ Swift in `ios/Runner/NativeUI/`, Dart in `lib/ui/native/`, tests in `test/native
 - **VoiceOver:** one Flutter node with label and value and no tap action. VoiceOver then taps the screen there, which opens the menu.
 - **Appearance:** the in-app choice is set on the app's window (`NativeUi.setAppearance`), so it also reaches the keyboard and system sheets.
 - **Where:** the Appearance row on Profile and in Settings (Settings opens only when signed in). On Profile the row scrolls under the blurred tab bar, which stays Flutter's until stage 3: check there that the value blurs cleanly.
-- **Test rows** "Menü testi A" (`eager`) and "B" (`doNotBlockGesture`) on Profile, on TestFlight and debug only. Remove `native_menu_test_rows.dart` once the stage is accepted.
+
+## Stage 2: the sheets
+
+`NativeSheet.showList` (`lib/ui/native/native_sheet.dart`) shows `SheetController` (`ios/Runner/NativeUI/ListSheet.swift`): a navigation bar with iOS's close button over a SwiftUI list, medium and large heights.
+
+- The answer reaches Dart once, after the sheet is gone: the chosen id, or null for a drag down or the close button. Donate opens Safari only then.
+- If iOS can't show it, the Flutter sheet opens instead.
+- Flutter can't draw over it: a tapped notification closes it first, and the push pre-prompt waits while one is up (`NativeSheet.isOpen`).
+- `NativeSheetTests` presents it in the app on a simulator and saves pictures, light and dark: artifacts of `siri-check`.
 
 ## Risks to check on the phone
 

@@ -17,13 +17,25 @@ final class NativeUIBridge {
     registrar.register(MenuButtonFactory(messenger: messenger), withId: NativeUIBridge.menuButtonType)
 
     channel.setMethodCallHandler { [weak self] call, result in
-      guard call.method == "setAppearance" else {
+      switch call.method {
+      case "setAppearance":
+        self?.style = NativeUIBridge.style(call.arguments as? String)
+        self?.applyStyle()
+        result(nil)
+      case "showListSheet":
+        guard let content = ListSheetContent(call.arguments) else {
+          result(FlutterError(code: "bad_args", message: nil, details: nil))
+          return
+        }
+        NativeUIBridge.showSheet(content, result: result)
+      case "dismissSheet":
+        MainActor.assumeIsolated {
+          (NativeUIBridge.topController() as? SheetController)?.dismiss(animated: true)
+        }
+        result(nil)
+      default:
         result(FlutterMethodNotImplemented)
-        return
       }
-      self?.style = NativeUIBridge.style(call.arguments as? String)
-      self?.applyStyle()
-      result(nil)
     }
     // The first call can arrive before the scene has its window.
     sceneObserver = NotificationCenter.default.addObserver(
@@ -37,6 +49,33 @@ final class NativeUIBridge {
 
   deinit {
     if let sceneObserver { NotificationCenter.default.removeObserver(sceneObserver) }
+  }
+
+  /// Answers when the sheet has closed. An error means it never came up, and
+  /// Flutter opens its own sheet.
+  private static func showSheet(_ content: ListSheetContent, result: @escaping FlutterResult) {
+    MainActor.assumeIsolated {
+      guard let top = topController() else {
+        result(FlutterError(code: "no_window", message: nil, details: nil))
+        return
+      }
+      // One sheet at a time.
+      if top is SheetController {
+        result(nil)
+        return
+      }
+      top.present(SheetController.make(content, reply: SheetReply { result($0) }), animated: true)
+    }
+  }
+
+  /// What is in front in the app's window: Flutter, or what iOS shows over it.
+  private static func topController() -> UIViewController? {
+    let windows = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+    var top = windows.first { $0.rootViewController is FlutterViewController }?.rootViewController
+    while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
+    return top
   }
 
   static func style(_ name: String?) -> UIUserInterfaceStyle {

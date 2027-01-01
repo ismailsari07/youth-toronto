@@ -9,6 +9,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
 import '../../ui/components/app_buttons.dart';
 import '../../ui/components/app_sheet.dart';
+import '../../ui/native/native_sheet.dart';
 
 /// Our own sheet before the iOS prompt, so the one question iOS lets us
 /// ask comes with a reason. Shown when [trigger] fires and the rules in
@@ -18,6 +19,8 @@ Future<void> maybeShowPushPrompt(
   WidgetRef ref,
   PromptTrigger trigger,
 ) async {
+  // It would come up unseen under a native sheet, and count as shown.
+  if (NativeSheet.isOpen) return;
   final push = ref.read(pushProvider.notifier);
   if (!await push.claimPrompt(trigger) || !context.mounted) return;
   final allow = await showAppSheet<bool>(

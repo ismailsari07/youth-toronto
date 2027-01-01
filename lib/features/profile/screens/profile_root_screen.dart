@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show UiKitViewGestureBlockingPolicy;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -28,12 +27,9 @@ import '../../marriage/marriage_provider.dart';
 import '../../marriage/marriage_routes.dart';
 import '../../marriage/widgets/marriage_widgets.dart';
 import '../widgets/about_sheet.dart';
-import '../../../shared/providers/reminders_provider.dart';
-import '../../../ui/native/native_ui.dart';
 import '../widgets/add_name_sheet.dart';
 import '../widgets/appearance_sheet.dart';
 import '../widgets/language_sheet.dart';
-import '../widgets/native_menu_test_rows.dart';
 
 /// Spec §7.9. Never empty: settings exist whether or not anyone is signed in.
 class ProfileRootScreen extends ConsumerStatefulWidget {
@@ -50,8 +46,6 @@ class _ProfileRootScreenState extends ConsumerState<ProfileRootScreen> {
     final profile = ref.watch(userProfileProvider).valueOrNull;
     final services = ref.watch(contentProvider).visibleServices;
     final version = ref.watch(appVersionProvider);
-    final testMenus = NativeUi.supported &&
-        (ref.watch(testLinesVisibleProvider).valueOrNull ?? false);
     final l = context.l10n;
 
     return RefreshableList(
@@ -154,17 +148,6 @@ class _ProfileRootScreenState extends ConsumerState<ProfileRootScreen> {
               if (kPrayerRemindersEnabled) const RemindersRow(),
               const LanguageRow(divided: kPrayerRemindersEnabled),
               const AppearanceRow(divided: true),
-              // TestFlight and debug only, never the App Store.
-              if (testMenus) ...const [
-                NativeMenuTestRow(
-                  name: 'Menü testi A',
-                  policy: UiKitViewGestureBlockingPolicy.eager,
-                ),
-                NativeMenuTestRow(
-                  name: 'Menü testi B',
-                  policy: UiKitViewGestureBlockingPolicy.doNotBlockGesture,
-                ),
-              ],
               if (user != null)
                 AppListRow(
                   divided: true,

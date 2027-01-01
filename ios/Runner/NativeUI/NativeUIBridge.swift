@@ -10,6 +10,7 @@ final class NativeUIBridge {
   private let channel: FlutterMethodChannel
   private var style: UIUserInterfaceStyle = .unspecified
   private var sceneObserver: NSObjectProtocol?
+  private weak var sheet: SheetController?
 
   init(registrar: FlutterApplicationRegistrar) {
     let messenger = registrar.messenger()
@@ -22,15 +23,20 @@ final class NativeUIBridge {
         self?.style = NativeUIBridge.style(call.arguments as? String)
         self?.applyStyle()
         result(nil)
-      case "showListSheet":
-        guard let content = ListSheetContent(call.arguments) else {
+      case "showSheet":
+        guard let spec = SheetSpec(call.arguments) else {
           result(FlutterError(code: "bad_args", message: nil, details: nil))
           return
         }
-        NativeUIBridge.showSheet(content, result: result)
-      case "dismissSheet":
+        self?.showSheet(spec, result: result)
+      case "updateSheet":
+        if let spec = SheetSpec(call.arguments) {
+          MainActor.assumeIsolated { self?.sheet?.update(spec) }
+        }
+        result(nil)
+      case "closeSheet":
         MainActor.assumeIsolated {
-          (NativeUIBridge.topController() as? SheetController)?.dismiss(animated: true)
+          self?.sheet?.presentingViewController?.dismiss(animated: true)
         }
         result(nil)
       default:
@@ -53,18 +59,18 @@ final class NativeUIBridge {
 
   /// Answers when the sheet has closed. An error means it never came up, and
   /// Flutter opens its own sheet.
-  private static func showSheet(_ content: ListSheetContent, result: @escaping FlutterResult) {
+  private func showSheet(_ spec: SheetSpec, result: @escaping FlutterResult) {
+    let channel = self.channel
     MainActor.assumeIsolated {
-      guard let top = topController() else {
-        result(FlutterError(code: "no_window", message: nil, details: nil))
+      guard let top = NativeUIBridge.topController(), !(top is SheetController) else {
+        result(FlutterError(code: "cannot_present", message: nil, details: nil))
         return
       }
-      // One sheet at a time.
-      if top is SheetController {
-        result(nil)
-        return
+      let sheet = SheetController.make(spec, reply: SheetReply { result(nil) }) { id, value in
+        channel.invokeMethod("sheetEvent", arguments: ["id": id, "value": value ?? NSNull()])
       }
-      top.present(SheetController.make(content, reply: SheetReply { result($0) }), animated: true)
+      self.sheet = sheet
+      top.present(sheet, animated: true)
     }
   }
 

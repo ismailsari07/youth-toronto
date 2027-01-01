@@ -5,6 +5,7 @@ import 'package:myt_flutter/core/registration/registration_form.dart';
 import 'package:myt_flutter/features/registration/question_fields.dart';
 import 'package:myt_flutter/l10n/l10n.dart';
 import 'package:myt_flutter/theme/app_theme.dart';
+import 'package:myt_flutter/ui/native/native_menu.dart';
 
 /// One widget per §10.2 type: what it shows and the value it hands back.
 void main() {
@@ -139,6 +140,19 @@ void main() {
     expect(sent.last, 'o_6');
     expect(find.text('Option 6'), findsOneWidget);
   });
+
+  testWidgets('a long single choice is a native menu on iOS', (tester) async {
+    await pump(tester, question(QuestionType.singleChoice, options: 7));
+    final menu = tester.widget<NativeMenuButton>(
+      find.byKey(const Key('choice-picker')),
+    );
+    expect(menu.sections.single.map((i) => i.title), contains('Option 6'));
+    menu.onSelected('o_6');
+    await tester.pump();
+    expect(sent.last, 'o_6');
+    expect(find.text('Option 6'), findsOneWidget);
+    expect(find.byType(OptionSheet), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('multiple choice: checkboxes, list in form order, none = null', (tester) async {
     await pump(tester, question(QuestionType.multipleChoice, options: 3));

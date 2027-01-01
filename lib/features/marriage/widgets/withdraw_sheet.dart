@@ -6,17 +6,76 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../ui/components/app_buttons.dart';
 import '../../../ui/components/app_sheet.dart';
+import '../../../ui/native/native_sheet.dart';
+import '../../../ui/native/native_ui.dart';
 import '../data/marriage_service.dart';
 
 /// Spec §8a screen 7. Shows the sheet and, if the member confirms, withdraws
 /// (files first, then the row). Resolves true once everything is deleted;
 /// false if they kept their application.
 Future<bool> showWithdrawSheet(BuildContext context) async {
+  if (NativeUi.supported) {
+    try {
+      return await _showNative(context.l10n) ?? false;
+    } catch (_) {
+      // iOS couldn't show its sheet: ours asks.
+      if (!context.mounted) return false;
+    }
+  }
   final withdrawn = await showAppSheet<bool>(
     context: context,
     builder: (_) => const _WithdrawSheet(),
   );
   return withdrawn ?? false;
+}
+
+Future<bool?> _showNative(AppLocalizations l) {
+  SheetSpec spec({bool busy = false, MarriageFailure? error}) => SheetSpec(
+        icon: 'trash',
+        danger: true,
+        heading: l.withdrawSheetTitle,
+        message: l.withdrawSheetBody,
+        error: error?.message(l),
+        // No way out halfway through deleting.
+        dismissible: !busy,
+        actions: [
+          SheetAction(
+            id: 'withdraw',
+            title: busy ? l.withdrawing : l.withdrawConfirm,
+            style: SheetActionStyle.destructive,
+            enabled: !busy,
+            busy: busy,
+          ),
+          SheetAction(
+            id: 'keep',
+            title: l.withdrawKeep,
+            style: SheetActionStyle.secondary,
+            enabled: !busy,
+          ),
+        ],
+      );
+
+  var busy = false;
+  return NativeSheet.show<bool>(
+    spec(),
+    onEvent: (sheet, id, _) async {
+      if (busy) return;
+      if (id != 'withdraw') return sheet.close(false);
+      busy = true;
+      sheet.update(spec(busy: true));
+      try {
+        await MarriageService.withdraw();
+        sheet.close(true);
+      } on MarriageException catch (e) {
+        busy = false;
+        sheet.update(spec(error: e.failure));
+      } catch (_) {
+        // Anything else must not leave the sheet locked.
+        busy = false;
+        sheet.update(spec(error: MarriageFailure.withdrawFailed));
+      }
+    },
+  );
 }
 
 class _WithdrawSheet extends StatefulWidget {

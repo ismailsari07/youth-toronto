@@ -35,13 +35,13 @@ void main() {
     ) async {
       if (call.method == 'create') {
         final args = call.arguments as Map<Object?, Object?>;
-        expect(args['viewType'], NativeMenuRow.viewType);
+        expect(args['viewType'], NativeMenuButton.viewType);
         viewId = args['id'] as int;
         created = const StandardMessageCodec().decodeMessage(
           ByteData.sublistView(args['params'] as Uint8List),
         ) as Map<Object?, Object?>;
         messenger.setMockMethodCallHandler(
-          MethodChannel('${NativeMenuRow.viewType}/$viewId'),
+          MethodChannel('${NativeMenuButton.viewType}/$viewId'),
           (call) async {
             expect(call.method, 'update');
             updates.add(call.arguments as Map<Object?, Object?>);
@@ -58,7 +58,7 @@ void main() {
     messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
     if (viewId != null) {
       messenger.setMockMethodCallHandler(
-        MethodChannel('${NativeMenuRow.viewType}/$viewId'),
+        MethodChannel('${NativeMenuButton.viewType}/$viewId'),
         null,
       );
     }
@@ -103,7 +103,7 @@ void main() {
 
   Future<void> select(WidgetTester tester, String id) async {
     await messenger.handlePlatformMessage(
-      '${NativeMenuRow.viewType}/$viewId',
+      '${NativeMenuButton.viewType}/$viewId',
       codec.encodeMethodCall(MethodCall('select', id)),
       (_) {},
     );

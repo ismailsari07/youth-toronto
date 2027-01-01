@@ -10,14 +10,73 @@ import '../../../theme/app_tokens.dart';
 import '../../../ui/components/app_buttons.dart';
 import '../../../ui/components/app_field.dart';
 import '../../../ui/components/app_sheet.dart';
+import '../../../ui/native/native_sheet.dart';
+import '../../../ui/native/native_ui.dart';
 
 /// "İsim ekle" on Profile (since 1.1.0): shown while the member's name is
 /// still the automatic one (an Apple account that shared no name, or the
 /// part of the email before the @). Saved once with set_my_initial_name().
-Future<void> showAddNameSheet(BuildContext context) {
+Future<void> showAddNameSheet(BuildContext context) async {
+  if (NativeUi.supported) {
+    try {
+      return await _showNative(context);
+    } catch (_) {
+      // iOS couldn't show its sheet: ours asks.
+      if (!context.mounted) return;
+    }
+  }
   return showAppSheet<void>(
     context: context,
     builder: (_) => const _AddNameSheet(),
+  );
+}
+
+Future<void> _showNative(BuildContext context) async {
+  final l = context.l10n;
+  final container = ProviderScope.containerOf(context, listen: false);
+  SheetSpec spec({bool busy = false, String? error}) => SheetSpec(
+        title: l.addName,
+        error: error,
+        sections: [
+          SheetSection(
+            header: l.fullName,
+            footer: l.addNameBody,
+            rows: [SheetRow.field(id: 'name', hint: l.yourName)],
+          ),
+        ],
+        actions: [
+          SheetAction(
+            id: 'submit',
+            title: busy ? l.saving : l.saveName,
+            enabled: !busy,
+            busy: busy,
+          ),
+        ],
+      );
+
+  var name = '';
+  var busy = false;
+  await NativeSheet.show<void>(
+    spec(),
+    onEvent: (sheet, id, value) async {
+      if (id == 'name') name = (value as String).trim();
+      if (id != 'submit' || busy) return;
+      if (name.isEmpty) return sheet.update(spec(error: l.enterName));
+      busy = true;
+      sheet.update(spec(busy: true));
+      final result = await AuthService.setInitialName(name);
+      busy = false;
+      switch (result) {
+        case InitialNameResult.saved || InitialNameResult.notNeeded:
+          // Also when the sheet was dragged away while saving.
+          container.invalidate(userProfileProvider);
+          sheet.close();
+        case InitialNameResult.invalid:
+          sheet.update(spec(error: l.enterName));
+        case InitialNameResult.failed:
+          sheet.update(spec(error: l.saveFailedLater));
+      }
+    },
   );
 }
 

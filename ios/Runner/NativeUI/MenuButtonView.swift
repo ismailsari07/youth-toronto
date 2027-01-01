@@ -5,12 +5,13 @@ import UIKit
 /// chevrons at its trailing edge, the whole row as the touch area. UIKit opens
 /// the menu.
 final class MenuButton: UIButton {
-  /// Same as the rows' padding in lib/ui/components/app_row.dart.
-  private static let sideInset: CGFloat = 18
+  private var sideInset: CGFloat = 18
 
   func apply(_ args: [String: Any], onSelect: @escaping (String) -> Void) {
     // Already scaled for the member's text size by Flutter.
     let size = CGFloat((args["fontSize"] as? NSNumber)?.doubleValue ?? 15)
+
+    sideInset = CGFloat((args["inset"] as? NSNumber)?.doubleValue ?? 18)
 
     var attributes = AttributeContainer()
     attributes.font = UIFont.systemFont(ofSize: size)
@@ -26,7 +27,7 @@ final class MenuButton: UIButton {
     config.imagePadding = 5
     config.baseForegroundColor = .secondaryLabel
     config.contentInsets = NSDirectionalEdgeInsets(
-      top: 0, leading: MenuButton.sideInset, bottom: 0, trailing: MenuButton.sideInset
+      top: 0, leading: sideInset, bottom: 0, trailing: sideInset
     )
     configuration = config
     contentHorizontalAlignment = .trailing
@@ -39,7 +40,7 @@ final class MenuButton: UIButton {
   /// the row's middle.
   override func menuAttachmentPoint(for configuration: UIContextMenuConfiguration) -> CGPoint {
     let point = super.menuAttachmentPoint(for: configuration)
-    return CGPoint(x: bounds.maxX - MenuButton.sideInset, y: point.y)
+    return CGPoint(x: bounds.maxX - sideInset, y: point.y)
   }
 }
 

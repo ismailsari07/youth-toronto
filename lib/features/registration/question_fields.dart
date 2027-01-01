@@ -12,6 +12,8 @@ import '../../ui/components/app_row.dart';
 import '../../ui/components/app_sheet.dart';
 import '../../ui/components/app_text_input.dart';
 import '../../ui/components/motion.dart';
+import '../../ui/native/native_menu.dart';
+import '../../ui/native/native_ui.dart';
 import 'registration_text.dart';
 
 /// One widget per question type (pape-admin CLAUDE.md §10.2), each in its
@@ -302,9 +304,37 @@ class QuestionField extends StatelessWidget {
         );
       case QuestionType.singleChoice when q.options.length > Question.radioLimit:
         final picked = q.options.where((o) => o.id == value).firstOrNull;
+        final text =
+            picked == null ? l.regChoose : pickLabel(picked.label, lang);
+        // iOS: UIKit's own menu instead of the sheet (docs/NATIVE-UI.md).
+        if (NativeUi.supported) {
+          return NativeMenuButton(
+            key: const Key('choice-picker'),
+            label: pickLabel(q.label, lang),
+            value: text,
+            inset: PickerRow.padding,
+            sections: [
+              [
+                for (final o in q.options)
+                  NativeMenuItem(
+                    id: o.id,
+                    title: pickLabel(o.label, lang),
+                    selected: o.id == value,
+                  ),
+              ],
+            ],
+            onSelected: onChanged,
+            child: PickerRow(
+              text: text,
+              placeholder: picked == null,
+              trailing: const NativeMenuSpace(),
+              error: hasError,
+            ),
+          );
+        }
         return PickerRow(
           key: const Key('choice-picker'),
-          text: picked == null ? l.regChoose : pickLabel(picked.label, lang),
+          text: text,
           placeholder: picked == null,
           icon: AppIcons.chevronRight,
           error: hasError,
@@ -377,15 +407,21 @@ class PickerRow extends StatelessWidget {
     super.key,
     required this.text,
     required this.placeholder,
-    required this.icon,
-    required this.onTap,
+    this.icon,
+    this.trailing,
+    this.onTap,
     this.error = false,
-  });
+  }) : assert(icon != null || trailing != null);
+
+  static const padding = 14.0;
 
   final String text;
   final bool placeholder;
-  final String icon;
-  final VoidCallback onTap;
+  final String? icon;
+
+  /// Instead of [icon].
+  final Widget? trailing;
+  final VoidCallback? onTap;
   final bool error;
 
   @override
@@ -397,7 +433,7 @@ class PickerRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: padding, vertical: 12),
           decoration: BoxDecoration(
             color: c.neutralTint,
             borderRadius: BorderRadius.circular(14),
@@ -415,7 +451,7 @@ class PickerRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              AppIcon(icon, size: 18, color: c.ink3),
+              trailing ?? AppIcon(icon!, size: 18, color: c.ink3),
             ],
           ),
         ),

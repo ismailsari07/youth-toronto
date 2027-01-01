@@ -330,6 +330,8 @@ upgrade on purpose; each is its own step:
 ## Native iOS components
 
 Real UIKit/SwiftUI menus, sheets and tab bar. The approved plan, its decisions and each stage's status: `docs/NATIVE-UI.md`.
+On iOS the Appearance and Language rows are menus and every bottom sheet is a native one (`lib/ui/native/`); the Flutter sheets are for
+Android and the fallback, so change both.
 
 ## Release checklist
 

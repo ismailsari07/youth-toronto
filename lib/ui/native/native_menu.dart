@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../theme/app_tokens.dart';
 import '../components/app_row.dart';
 
 /// One line of a native menu. With [sections] it opens a submenu and its [id]
@@ -53,9 +54,8 @@ List<List<Map<String, Object?>>> _sectionMaps(
     ];
 
 /// A list row (iOS only) whose value, chevrons and menu are a real UIButton
-/// with a UIMenu. The button covers the whole row; Flutter draws only the
-/// icon and the title under it.
-class NativeMenuRow extends StatefulWidget {
+/// with a UIMenu. Flutter draws only the icon and the title under it.
+class NativeMenuRow extends StatelessWidget {
   const NativeMenuRow({
     super.key,
     required this.icon,
@@ -65,11 +65,6 @@ class NativeMenuRow extends StatefulWidget {
     required this.onSelected,
     this.divided = false,
   });
-
-  static const viewType = 'ca.papemosque.app/menu_button';
-
-  /// UIScrollView's own wait before a touch goes to its content.
-  static const touchDelay = Duration(milliseconds: 150);
 
   final String icon;
   final String title;
@@ -83,18 +78,67 @@ class NativeMenuRow extends StatefulWidget {
   final bool divided;
 
   @override
-  State<NativeMenuRow> createState() => _NativeMenuRowState();
+  Widget build(BuildContext context) {
+    return NativeMenuButton(
+      label: title,
+      value: value,
+      buttonText: value,
+      inset: AppSpace.rowPaddingH,
+      sections: sections,
+      onSelected: onSelected,
+      child: AppListRow(
+        divided: divided,
+        icon: icon,
+        title: title,
+        trailing: NativeMenuSpace(text: value),
+      ),
+    );
+  }
 }
 
-class _NativeMenuRowState extends State<NativeMenuRow> {
-  static const _fontSize = 15.0;
+/// Lays a UIButton that opens a UIMenu over all of [child] (iOS only). The
+/// button draws [buttonText] and the pop-up chevrons at its trailing edge.
+class NativeMenuButton extends StatefulWidget {
+  const NativeMenuButton({
+    super.key,
+    required this.label,
+    required this.value,
+    this.buttonText = '',
+    required this.inset,
+    required this.sections,
+    required this.onSelected,
+    required this.child,
+  });
 
+  static const viewType = 'ca.papemosque.app/menu_button';
+
+  /// UIScrollView's own wait before a touch goes to its content.
+  static const touchDelay = Duration(milliseconds: 150);
+
+  /// What VoiceOver reads.
+  final String label;
+  final String value;
+  final String buttonText;
+
+  /// From the chevrons to [child]'s trailing edge.
+  final double inset;
+  final List<List<NativeMenuItem>> sections;
+  final ValueChanged<String> onSelected;
+  final Widget child;
+
+  @override
+  State<NativeMenuButton> createState() => _NativeMenuButtonState();
+}
+
+const _fontSize = 15.0;
+
+class _NativeMenuButtonState extends State<NativeMenuButton> {
   /// A finger that moves at once scrolls the list. One that lifts, or rests
-  /// for [NativeMenuRow.touchDelay], belongs to the button, which then sees
+  /// for [NativeMenuButton.touchDelay], belongs to the button, which then sees
   /// the rest of the touch: press, slide to an item, let go.
   static final _touchHold = {
     Factory<OneSequenceGestureRecognizer>(
-      () => LongPressGestureRecognizer(duration: NativeMenuRow.touchDelay),
+      () => LongPressGestureRecognizer(duration: NativeMenuButton.touchDelay),
     ),
   };
 
@@ -109,7 +153,7 @@ class _NativeMenuRowState extends State<NativeMenuRow> {
   }
 
   @override
-  void didUpdateWidget(NativeMenuRow old) {
+  void didUpdateWidget(NativeMenuButton old) {
     super.didUpdateWidget(old);
     _sync();
   }
@@ -123,7 +167,8 @@ class _NativeMenuRowState extends State<NativeMenuRow> {
   /// Sends the button what changed since it was last told.
   void _sync() {
     _args = {
-      'value': widget.value,
+      'value': widget.buttonText,
+      'inset': widget.inset,
       'fontSize': MediaQuery.textScalerOf(context).scale(_fontSize),
       'sections': _sectionMaps(widget.sections),
     };
@@ -137,7 +182,7 @@ class _NativeMenuRowState extends State<NativeMenuRow> {
 
   void _created(int id) {
     if (!mounted) return;
-    _channel = MethodChannel('${NativeMenuRow.viewType}/$id')
+    _channel = MethodChannel('${NativeMenuButton.viewType}/$id')
       ..setMethodCallHandler((call) async {
         if (call.method == 'select' && mounted) {
           widget.onSelected(call.arguments as String);
@@ -157,19 +202,14 @@ class _NativeMenuRowState extends State<NativeMenuRow> {
       container: true,
       excludeSemantics: true,
       button: true,
-      label: widget.title,
+      label: widget.label,
       value: widget.value,
       child: Stack(
         children: [
-          AppListRow(
-            divided: widget.divided,
-            icon: widget.icon,
-            title: widget.title,
-            trailing: _valueSpace(context),
-          ),
+          widget.child,
           Positioned.fill(
             child: UiKitView(
-              viewType: NativeMenuRow.viewType,
+              viewType: NativeMenuButton.viewType,
               creationParams: _args,
               creationParamsCodec: const StandardMessageCodec(),
               gestureBlockingPolicy: UiKitViewGestureBlockingPolicy.eager,
@@ -181,16 +221,24 @@ class _NativeMenuRowState extends State<NativeMenuRow> {
       ),
     );
   }
+}
 
-  /// Keeps the title clear of the button's value and chevrons; never visible.
-  Widget _valueSpace(BuildContext context) {
+/// Keeps what Flutter draws clear of the button's text and chevrons; never
+/// visible.
+class NativeMenuSpace extends StatelessWidget {
+  const NativeMenuSpace({super.key, this.text = ''});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     final chevrons = 5 + MediaQuery.textScalerOf(context).scale(_fontSize);
     return Visibility.maintain(
       visible: false,
       child: Padding(
         padding: EdgeInsets.only(right: chevrons),
         child: Text(
-          widget.value,
+          text,
           // San Francisco, as the button draws it.
           style: const TextStyle(
             fontFamily: 'CupertinoSystemText',

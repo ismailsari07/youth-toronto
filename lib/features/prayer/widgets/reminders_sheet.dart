@@ -19,12 +19,210 @@ import '../../../ui/components/app_controls.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_sheet.dart';
 import '../../../ui/components/motion.dart';
+import '../../../ui/native/native_sheet.dart';
+import '../../../ui/native/native_ui.dart';
 
 /// The one place prayer notifications are set: opened by the Prayer home's
 /// bell and by the summary rows on Prayer, Profile and Settings. All read
 /// and write [reminderSettingsProvider], so they always agree.
-Future<void> showRemindersSheet(BuildContext context) =>
-    showAppSheet<void>(context: context, builder: (_) => const _RemindersSheet());
+Future<void> showRemindersSheet(BuildContext context) async {
+  if (NativeUi.supported) {
+    try {
+      return await _NativeReminders(
+        context.l10n,
+        ProviderScope.containerOf(context, listen: false),
+      ).show();
+    } catch (_) {
+      // iOS couldn't show its sheet: ours does the same.
+      if (!context.mounted) return;
+    }
+  }
+  return showAppSheet<void>(
+    context: context,
+    builder: (_) => const _RemindersSheet(),
+  );
+}
+
+String _soundName(AppLocalizations l, ReminderSound s) => switch (s) {
+      ReminderSound.athan => l.soundAthan,
+      ReminderSound.standard => l.soundStandard,
+      ReminderSound.silent => l.soundSilent,
+    };
+
+String _prayerSymbol(String prayer) => switch (prayer) {
+      'Fajr' => 'moon.stars',
+      'Dhuhr' => 'sun.max',
+      'Asr' => 'sun.min',
+      'Maghrib' => 'sunset',
+      _ => 'moon',
+    };
+
+/// UIApplication.openSettingsURLString: the app's own Settings page.
+Future<void> _openSettings() async {
+  try {
+    await launchUrl(Uri.parse('app-settings:'));
+  } catch (_) {
+    /* nothing to do: the button simply doesn't navigate */
+  }
+}
+
+/// The same settings in iOS's own sheet. Only draws and forwards: what a
+/// switch does is [ReminderSettingsNotifier]'s, as in [_RemindersSheet].
+class _NativeReminders {
+  _NativeReminders(this.l, this.container);
+
+  final AppLocalizations l;
+  final ProviderContainer container;
+
+  NativeSheet<void>? _sheet;
+  bool? _allowed;
+  ReminderSound? _playing;
+  Timer? _playTimer;
+  bool _gone = false;
+
+  ReminderSettingsNotifier get _settings =>
+      container.read(reminderSettingsProvider.notifier);
+
+  Future<void> show() async {
+    final watched = <ProviderSubscription<Object?>>[
+      container.listen(reminderSettingsProvider, (_, _) => _redraw()),
+      container.listen(athanBundledProvider, (_, _) => _redraw()),
+    ];
+    // Back from the Settings app: show the new state straight away.
+    final lifecycle = AppLifecycleListener(onResume: _checkPermission);
+    try {
+      await NativeSheet.show<void>(
+        _spec(),
+        onOpen: (sheet) {
+          _sheet = sheet;
+          _checkPermission();
+        },
+        onEvent: (_, id, value) => _event(id, value),
+      );
+    } finally {
+      _gone = true;
+      lifecycle.dispose();
+      _playTimer?.cancel();
+      if (_playing != null) NotificationSounds.stopPreview();
+      for (final w in watched) {
+        w.close();
+      }
+    }
+  }
+
+  void _redraw() {
+    if (!_gone) _sheet?.update(_spec());
+  }
+
+  Future<void> _checkPermission() async {
+    _allowed = await NotificationService.notificationsAllowed();
+    _redraw();
+  }
+
+  Future<void> _event(String id, Object? value) async {
+    if (value is bool) _sheet?.resend();
+    if (id == 'enabled') {
+      // The sync asks for permission first when turning on, so check after.
+      await _settings.setEnabled(value as bool);
+      await _checkPermission();
+    } else if (id == 'settings') {
+      await _openSettings();
+    } else if (ReminderSettings.allPrayers.contains(id)) {
+      await _settings.setPrayer(id, value as bool);
+    } else if (id.startsWith('play:')) {
+      await _togglePreview(ReminderSound.values.byName(id.substring(5)));
+    } else {
+      await _settings.setSound(ReminderSound.values.byName(id));
+    }
+  }
+
+  Future<void> _togglePreview(ReminderSound sound) async {
+    _playTimer?.cancel();
+    if (_playing == sound) {
+      _playing = null;
+      _redraw();
+      await NotificationSounds.stopPreview();
+      return;
+    }
+    final length = await NotificationSounds.preview(sound);
+    // Closed while it was starting: nothing else would stop it.
+    if (_gone) return NotificationSounds.stopPreview();
+    _playing = length == null ? null : sound;
+    _redraw();
+    if (length != null) {
+      _playTimer = Timer(length, () {
+        _playing = null;
+        _redraw();
+      });
+    }
+  }
+
+  SheetSpec _spec() {
+    final async = container.read(reminderSettingsProvider);
+    final settings = async.valueOrNull ?? const ReminderSettings();
+    final ready = async.hasValue;
+    final on = ready && settings.enabled;
+    final athanBundled =
+        container.read(athanBundledProvider).valueOrNull ?? false;
+    final sound = settings.soundWith(athanBundled: athanBundled);
+
+    return SheetSpec(
+      title: l.prayerNotifications,
+      tall: true,
+      sections: [
+        SheetSection(
+          rows: [
+            SheetRow.toggle(
+              id: 'enabled',
+              icon: settings.active ? 'bell' : 'bell.slash',
+              title: l.prayerNotifications,
+              on: settings.active,
+              enabled: ready,
+            ),
+          ],
+        ),
+        if (settings.active && _allowed == false)
+          SheetSection(
+            rows: [
+              SheetRow.text(id: 'denied', text: l.remindersDeniedNote),
+              SheetRow.button(id: 'settings', title: l.openSettings),
+            ],
+          ),
+        SheetSection(
+          header: l.remindersPrayers,
+          rows: [
+            for (final p in ReminderSettings.allPrayers)
+              SheetRow.toggle(
+                id: p,
+                icon: _prayerSymbol(p),
+                title: prayerLabel(l, p),
+                on: settings.prayers.contains(p),
+                enabled: on,
+              ),
+          ],
+        ),
+        SheetSection(
+          header: l.notificationSound,
+          rows: [
+            for (final s in [
+              if (athanBundled) ReminderSound.athan,
+              ReminderSound.standard,
+              ReminderSound.silent,
+            ])
+              SheetRow.choice(
+                id: s.name,
+                title: _soundName(l, s),
+                selected: s == sound,
+                enabled: on,
+                playing: s == ReminderSound.silent ? null : _playing == s,
+                playLabel: _playing == s ? l.stopSound : l.playSound,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
 
 /// "Off" or "On · At athan time".
 String remindersSummary(AppLocalizations l, ReminderSettings s) =>
@@ -116,15 +314,6 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
       _playTimer = Timer(length, () {
         if (mounted) setState(() => _playing = null);
       });
-    }
-  }
-
-  Future<void> _openSettings() async {
-    try {
-      // UIApplication.openSettingsURLString: the app's own Settings page.
-      await launchUrl(Uri.parse('app-settings:'));
-    } catch (_) {
-      /* nothing to do: the button simply doesn't navigate */
     }
   }
 
@@ -260,12 +449,6 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
       ),
     );
   }
-
-  static String _soundName(AppLocalizations l, ReminderSound s) => switch (s) {
-        ReminderSound.athan => l.soundAthan,
-        ReminderSound.standard => l.soundStandard,
-        ReminderSound.silent => l.soundSilent,
-      };
 }
 
 /// A titled group of rows, faded and locked while the master switch is off.

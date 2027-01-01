@@ -61,12 +61,16 @@ void main() {
     expect(delegate, contains('case "isTestBuild":'));
 
     final about = File('lib/features/profile/widgets/about_sheet.dart').readAsStringSync();
-    final row = about.indexOf('l.lastVoiceAnswerLanguage');
-    expect(about.lastIndexOf('if (push.supported && testLines)', row), greaterThan(-1));
-    expect(
-      about.substring(about.lastIndexOf('if (push.supported && testLines)', row), row),
-      isNot(contains('AppListRow(\n                    icon: AppIcons.clock')),
-    );
+    // In iOS's own sheet and in the Flutter one: each line has its guard
+    // right before it.
+    final rows = 'l.lastVoiceAnswerLanguage'.allMatches(about).toList();
+    expect(rows, hasLength(2));
+    for (final row in rows) {
+      final before = about.substring(row.start - 200, row.start);
+      final guard = before.lastIndexOf('if (push.supported && testLines)');
+      expect(guard, greaterThan(-1));
+      expect('Row'.allMatches(before.substring(guard)), hasLength(1));
+    }
   });
 
   test('no Siri permission prompt: the app never asks for authorization', () {

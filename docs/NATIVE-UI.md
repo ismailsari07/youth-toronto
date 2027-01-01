@@ -10,7 +10,7 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 |---|---|---|
 | 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
 | 1 | One menu: the Appearance row (Profile and Settings) | Accepted by the owner on 2027-01-01 (1.5.0 on TestFlight) |
-| 2 | Sheets: Donate first, then the simple ones, add name, reminders | Donate: code ready, TestFlight pending; the rest not started |
+| 2 | Sheets, and the Language and form-choice menus | Donate accepted on 2027-01-01; the rest: code ready, TestFlight pending |
 | 3 | Tab bar | Not started |
 | - | Dynamic Island | Dropped |
 
@@ -39,12 +39,14 @@ Swift in `ios/Runner/NativeUI/`, Dart in `lib/ui/native/`, tests in `test/native
 
 ## Stage 2: the sheets
 
-`NativeSheet.showList` (`lib/ui/native/native_sheet.dart`) shows `SheetController` (`ios/Runner/NativeUI/ListSheet.swift`): a navigation bar with iOS's close button over a SwiftUI list, medium and large heights.
+One native sheet for all of them: `SheetController` with SwiftUI inside (`ios/Runner/NativeUI/NativeSheet.swift`), described by Dart (`SheetSpec`, `lib/ui/native/native_sheet.dart`). Donate, About, the push pre-prompt, withdrawing a marriage application, adding a name and prayer notifications use it.
 
-- The answer reaches Dart once, after the sheet is gone: the chosen id, or null for a drag down or the close button. Donate opens Safari only then.
-- If iOS can't show it, the Flutter sheet opens instead.
-- Flutter can't draw over it: a tapped notification closes it first, and the push pre-prompt waits while one is up (`NativeSheet.isOpen`).
-- `NativeSheetTests` presents it in the app on a simulator and saves pictures, light and dark: artifacts of `siri-check`.
+- Flutter keeps the state and the rules. It sends the whole description again when something changes (`updateSheet`); iOS sends back ids and values (`sheetEvent`). `NativeSheet.show` completes once the sheet is gone.
+- Every sheet keeps its Flutter version: Android uses it, and iOS too if the native one can't be shown. A change to one needs the same change in the other.
+- Flutter can't draw over it: a tapped notification closes it first (unless it must finish, like a withdrawal), and the push pre-prompt waits while one is up (`NativeSheet.isOpen`).
+- `NativeSheetTests` presents each one in the app on a simulator and saves pictures, light and dark: artifacts of `siri-check`.
+
+Menus, not sheets: Language (`LanguageRow`), and a registration form's long single choice, where the button covers a Flutter-drawn field (`NativeMenuButton`).
 
 ## Risks to check on the phone
 

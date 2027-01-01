@@ -15,15 +15,113 @@ import '../../../theme/app_tokens.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_sheet.dart';
 import '../../../ui/components/motion.dart';
+import '../../../ui/native/native_sheet.dart';
+import '../../../ui/native/native_ui.dart';
 
 /// Settings → About this app: the version, the device code the mosque uses
 /// to send this phone a test notification, and when a prayer_refresh silent
 /// push last rescheduled the reminders in the background (for testing it).
-Future<void> showAboutSheet(BuildContext context) {
+Future<void> showAboutSheet(BuildContext context) async {
+  if (NativeUi.supported) {
+    try {
+      return await _showNative(context);
+    } catch (_) {
+      // iOS couldn't show its sheet: ours has the same lines.
+      if (!context.mounted) return;
+    }
+  }
   return showAppSheet<void>(
     context: context,
     builder: (_) => const AboutSheet(),
   );
+}
+
+Future<void> _showNative(BuildContext context) async {
+  final l = context.l10n;
+  final container = ProviderScope.containerOf(context, listen: false);
+  var copied = false;
+  Timer? reset;
+
+  SheetSpec spec() {
+    final push = container.read(pushProvider);
+    final code = push.deviceCode;
+    final lastRefresh = container.read(lastBackgroundRefreshProvider).valueOrNull;
+    final voice = container.read(voiceAnswerLanguageProvider).valueOrNull;
+    final testLines =
+        container.read(testLinesVisibleProvider).valueOrNull ?? false;
+    return SheetSpec(
+      title: l.aboutThisApp,
+      sections: [
+        SheetSection(
+          footer: push.supported ? l.deviceCodeNote : null,
+          rows: [
+            SheetRow.info(
+              id: 'version',
+              icon: 'info.circle',
+              title: l.appVersion,
+              value: container.read(appVersionProvider) ?? '—',
+            ),
+            if (push.supported) ...[
+              SheetRow.info(
+                id: 'copy',
+                icon: 'iphone',
+                title: l.deviceCode,
+                detail: code ?? '—',
+                action: code == null ? null : (copied ? l.copied : l.copy),
+              ),
+              SheetRow.info(
+                id: 'refresh',
+                icon: 'clock',
+                title: l.lastBackgroundRefresh,
+                detail: lastRefresh == null ? '—' : heroDateTime(l, lastRefresh),
+              ),
+            ],
+            // TestFlight and debug only, never the App Store.
+            if (push.supported && testLines)
+              SheetRow.info(
+                id: 'voice',
+                icon: 'waveform',
+                title: l.lastVoiceAnswerLanguage,
+                detail: voice ?? '—',
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Also keeps the per-opening providers alive while the sheet is up.
+  final watched = <ProviderSubscription<Object?>>[];
+  NativeSheet<void>? open;
+  void changed(Object? _, Object? _) => open?.update(spec());
+  watched
+    ..add(container.listen(pushProvider, changed))
+    ..add(container.listen(lastBackgroundRefreshProvider, changed))
+    ..add(container.listen(voiceAnswerLanguageProvider, changed))
+    ..add(container.listen(testLinesVisibleProvider, changed));
+  try {
+    await NativeSheet.show<void>(
+      spec(),
+      onOpen: (sheet) => open = sheet,
+      onEvent: (sheet, id, _) async {
+        final code = container.read(pushProvider).deviceCode;
+        if (id != 'copy' || code == null) return;
+        await Clipboard.setData(ClipboardData(text: code));
+        copied = true;
+        sheet.update(spec());
+        reset?.cancel();
+        reset = Timer(const Duration(seconds: 2), () {
+          copied = false;
+          sheet.update(spec());
+        });
+      },
+    );
+  } finally {
+    reset?.cancel();
+    for (final w in watched) {
+      w.close();
+    }
+  }
 }
 
 class AboutSheet extends ConsumerStatefulWidget {

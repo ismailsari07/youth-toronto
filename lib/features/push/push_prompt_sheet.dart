@@ -10,6 +10,7 @@ import '../../theme/app_tokens.dart';
 import '../../ui/components/app_buttons.dart';
 import '../../ui/components/app_sheet.dart';
 import '../../ui/native/native_sheet.dart';
+import '../../ui/native/native_ui.dart';
 
 /// Our own sheet before the iOS prompt, so the one question iOS lets us
 /// ask comes with a reason. Shown when [trigger] fires and the rules in
@@ -23,16 +24,44 @@ Future<void> maybeShowPushPrompt(
   if (NativeSheet.isOpen) return;
   final push = ref.read(pushProvider.notifier);
   if (!await push.claimPrompt(trigger) || !context.mounted) return;
-  final allow = await showAppSheet<bool>(
-    context: context,
-    builder: (_) => const PushPromptSheet(),
-  );
+  final allow = await _ask(context);
   if (allow == true) {
     await push.requestPermission();
   } else {
     // "Not now", or swiped away: both count.
     await PushPromptStore.recordDismissal(DateTime.now());
   }
+}
+
+Future<bool?> _ask(BuildContext context) async {
+  if (NativeUi.supported) {
+    final l = context.l10n;
+    try {
+      return await NativeSheet.show<bool>(
+        SheetSpec(
+          icon: 'bell.badge',
+          heading: l.pushPromptTitle,
+          message: l.pushPromptReason,
+          actions: [
+            SheetAction(id: 'allow', title: l.pushPromptAllow),
+            SheetAction(
+              id: 'later',
+              title: l.pushPromptLater,
+              style: SheetActionStyle.secondary,
+            ),
+          ],
+        ),
+        onEvent: (sheet, id, _) => sheet.close(id == 'allow'),
+      );
+    } catch (_) {
+      // iOS couldn't show its sheet: ours asks.
+      if (!context.mounted) return null;
+    }
+  }
+  return showAppSheet<bool>(
+    context: context,
+    builder: (_) => const PushPromptSheet(),
+  );
 }
 
 /// After an event card's tap: the sheet rises over the event page once

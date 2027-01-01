@@ -44,21 +44,30 @@ Future<void> _showNative(BuildContext context) async {
   // Not a slug: those are lower-case words.
   const all = '*';
 
-  final choice = await NativeSheet.showList(
-    title: l.donation,
-    note: l.donateSheetNote,
-    sections: [
-      if (funds.isNotEmpty)
-        [
-          for (final fund in funds)
-            NativeSheetRow(
-              id: fund.slug,
-              title: fund.titleIn(lang),
-              icon: 'heart',
-            ),
-        ],
-      [NativeSheetRow(id: all, title: l.allDonationOptions, icon: 'globe')],
-    ],
+  final choice = await NativeSheet.show<String>(
+    SheetSpec(
+      title: l.donation,
+      sections: [
+        if (funds.isNotEmpty)
+          SheetSection(
+            rows: [
+              for (final fund in funds)
+                SheetRow.link(
+                  id: fund.slug,
+                  title: fund.titleIn(lang),
+                  icon: 'heart',
+                ),
+            ],
+          ),
+        SheetSection(
+          footer: l.donateSheetNote,
+          rows: [
+            SheetRow.link(id: all, title: l.allDonationOptions, icon: 'globe'),
+          ],
+        ),
+      ],
+    ),
+    onEvent: (sheet, id, _) => sheet.close(id),
   );
   if (choice == null) return;
   await _launch(

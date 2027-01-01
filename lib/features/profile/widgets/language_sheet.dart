@@ -8,6 +8,8 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/app_tokens.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_sheet.dart';
+import '../../../ui/native/native_menu.dart';
+import '../../../ui/native/native_ui.dart';
 
 /// The Language row, on Profile and in Settings. Trailing text is the
 /// member's choice in its own language, or "Auto" while following the
@@ -26,6 +28,38 @@ class LanguageRow extends ConsumerWidget {
         : appLanguages
             .firstWhere((lang) => lang.code == override.languageCode)
             .autonym;
+    // iOS: UIKit's own menu instead of the sheet (docs/NATIVE-UI.md).
+    if (NativeUi.supported) {
+      const device = 'device';
+      return NativeMenuRow(
+        divided: divided,
+        icon: AppIcons.globe,
+        title: l.language,
+        value: current,
+        sections: [
+          [
+            NativeMenuItem(
+              id: device,
+              title: l.deviceLanguage,
+              subtitle: l.deviceLanguageDetail,
+              icon: 'iphone',
+              selected: override == null,
+            ),
+          ],
+          [
+            for (final lang in appLanguages)
+              NativeMenuItem(
+                id: lang.code,
+                title: lang.autonym,
+                selected: override?.languageCode == lang.code,
+              ),
+          ],
+        ],
+        onSelected: (id) => ref
+            .read(localeOverrideProvider.notifier)
+            .set(id == device ? null : Locale(id)),
+      );
+    }
     return AppListRow(
       divided: divided,
       icon: AppIcons.globe,

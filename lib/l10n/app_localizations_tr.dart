@@ -18,6 +18,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tabCommunity => 'Topluluk';
 
   @override
+  String get unreadAnnouncements => 'Okunmamış duyuru var';
+
+  @override
   String get tabProfile => 'Profil';
 
   @override

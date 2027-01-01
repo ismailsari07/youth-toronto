@@ -18,6 +18,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tabCommunity => 'Communauté';
 
   @override
+  String get unreadAnnouncements => 'Annonces non lues';
+
+  @override
   String get tabProfile => 'Profil';
 
   @override

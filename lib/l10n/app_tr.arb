@@ -3,6 +3,7 @@
   "appTitle": "Pape Camii",
   "tabPrayer": "Namaz",
   "tabCommunity": "Topluluk",
+  "unreadAnnouncements": "Okunmamış duyuru var",
   "tabProfile": "Profil",
   "prayer": "{prayer, select, fajr{İmsak} sunrise{Güneş} dhuhr{Öğle} asr{İkindi} maghrib{Akşam} isha{Yatsı} other{{prayer}}}",
   "afterPrayer": "{prayer, select, fajr{Sabah namazından sonra} sunrise{Güneş doğduktan sonra} dhuhr{Öğle namazından sonra} asr{İkindi namazından sonra} maghrib{Akşam namazından sonra} isha{Yatsı namazından sonra} other{{prayer} sonrası}}",

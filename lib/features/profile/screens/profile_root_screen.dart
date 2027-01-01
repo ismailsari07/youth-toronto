@@ -18,6 +18,7 @@ import '../../../ui/components/app_buttons.dart';
 import '../../../ui/components/app_card.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_scaffolding.dart';
+import '../../../ui/components/app_tab_bar.dart';
 import '../../../ui/components/motion.dart';
 import '../../../ui/components/refreshable.dart';
 import '../../../ui/components/stagger.dart';
@@ -58,7 +59,7 @@ class _ProfileRootScreenState extends ConsumerState<ProfileRootScreen> {
         AppSpace.pageGutter,
         topInset(context),
         AppSpace.pageGutter,
-        AppSpace.scrollBottomInset,
+        tabBottomInset(context),
       ),
       // The tab's entrance cascade: header, mosque services, your
       // details, settings, the mosque and about rows, the footnote.

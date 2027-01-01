@@ -23,7 +23,7 @@ import '../../push/push_widgets.dart';
 import '../../registration/event_registration_section.dart';
 import '../widgets/event_contribution_card.dart';
 
-/// Spec §7.6. Pushed onto the root navigator, so the island is not shown and
+/// Spec §7.6. Pushed onto the root navigator, so the tab bar is not shown and
 /// the sticky bar owns the bottom of the screen.
 ///
 /// Registration: an event with a form registers in the app (pape-admin

@@ -84,7 +84,7 @@ final router = GoRouter(
                   const NoTransitionPage(child: CommunityScreen()),
               routes: [
                 // Pushed on the root navigator: pushed screens hide the
-                // island and own their own bottom bar (spec §1, §7.6).
+                // tab bar and own their own bottom bar (spec §1, §7.6).
                 GoRoute(
                   path: 'event',
                   parentNavigatorKey: _rootKey,

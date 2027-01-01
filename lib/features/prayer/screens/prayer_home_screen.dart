@@ -22,6 +22,7 @@ import '../../../ui/components/app_buttons.dart';
 import '../../../ui/components/app_card.dart';
 import '../../../ui/components/app_row.dart';
 import '../../../ui/components/app_scaffolding.dart';
+import '../../../ui/components/app_tab_bar.dart';
 import '../../../ui/components/emergency_banner.dart';
 import '../../../ui/components/moon_countdown_card.dart';
 import '../../../ui/components/motion.dart';
@@ -68,11 +69,11 @@ class _PrayerHomeScreenState extends ConsumerState<PrayerHomeScreen> {
         // Reminders and the home-screen widget pick up corrected times too.
         prayerRefresh();
       },
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpace.pageGutter,
         0,
         AppSpace.pageGutter,
-        AppSpace.scrollBottomInset,
+        tabBottomInset(context),
       ),
       // The tab's entrance cascade, top to bottom: the hero (who we are,
       // the date and the moon), the emergency banner, the news, the Community

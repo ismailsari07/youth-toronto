@@ -10,8 +10,8 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 |---|---|---|
 | 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
 | 1 | One menu: the Appearance row (Profile and Settings) | Accepted by the owner on 2027-01-01 (1.5.0 on TestFlight) |
-| 2 | Sheets, and the Language and form-choice menus | Donate accepted on 2027-01-01; the rest: code ready, TestFlight pending |
-| 3 | Tab bar | Not started |
+| 2 | Sheets, and the Language and form-choice menus | Accepted by the owner on 2027-01-01 (1.5.0 (37) on TestFlight) |
+| 3 | Tab bar | Code ready, TestFlight pending |
 | - | Dynamic Island | Dropped |
 
 ## Decisions
@@ -35,7 +35,7 @@ Swift in `ios/Runner/NativeUI/`, Dart in `lib/ui/native/`, tests in `test/native
 - **Touches:** Flutter's default `eager` policy plus a 150 ms hold, which is what `UIScrollView` does. A finger that moves at once scrolls the list; one that lifts or rests goes to the button, still down, so press-slide-release works.
 - **VoiceOver:** one Flutter node with label and value and no tap action. VoiceOver then taps the screen there, which opens the menu.
 - **Appearance:** the in-app choice is set on the app's window (`NativeUi.setAppearance`), so it also reaches the keyboard and system sheets.
-- **Where:** the Appearance row on Profile and in Settings (Settings opens only when signed in). On Profile the row scrolls under the blurred tab bar, which stays Flutter's until stage 3: check there that the value blurs cleanly.
+- **Where:** the Appearance row on Profile and in Settings (Settings opens only when signed in).
 
 ## Stage 2: the sheets
 
@@ -47,6 +47,17 @@ One native sheet for all of them: `SheetController` with SwiftUI inside (`ios/Ru
 - `NativeSheetTests` presents each one in the app on a simulator and saves pictures, light and dark: artifacts of `siri-check`.
 
 Menus, not sheets: Language (`LanguageRow`), and a registration form's long single choice, where the button covers a Flutter-drawn field (`NativeMenuButton`).
+
+## Stage 3: the tab bar
+
+`AppTabBar` (`lib/ui/components/app_tab_bar.dart`): on iOS `NativeTabBar`, a `UITabBar` (`ios/Runner/NativeUI/TabBarView.swift`); on Android Material's `NavigationBar`, opaque. `StickyBottomBar` is opaque too, so no `BackdropFilter` is left (a test checks).
+
+- go_router keeps the selection. iOS sends each tap, also on the open tab (back to its root), and is then told again which tab is open.
+- **Icons:** SF Symbols, and our own mosque (`TabMosque` in the asset catalog), because no SF Symbol draws one.
+- **Height:** iOS measures the bar and tells Flutter; the scaffold passes it on, and `tabBottomInset(context)` keeps the last card clear of it.
+- **The glass's edge:** Flutter cuts a platform view at its box, so the view reaches 24 pt above the bar. Touches there go to the content.
+- **VoiceOver:** three nodes made by Flutter, each opening its tab, because of flutter/flutter#194389.
+- `NativeTabBarTests` opens each tab in the running app and saves pictures: artifacts of `siri-check`.
 
 ## Risks to check on the phone
 

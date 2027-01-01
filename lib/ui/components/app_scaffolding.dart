@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
@@ -326,8 +324,8 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Spec §7.6: the sticky action bar on pushed screens. White at 82% with a
-/// 22-sigma blur and a hairline top border.
+/// Spec §7.6: the action bar at the foot of pushed screens. Opaque: glass is
+/// only ever iOS's own (docs/NATIVE-UI.md).
 class StickyBottomBar extends StatelessWidget {
   const StickyBottomBar({super.key, required this.child});
 
@@ -335,18 +333,13 @@ class StickyBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: Container(
-          decoration: BoxDecoration(
-            color: context.colors.barBg,
-            border: Border(top: BorderSide(color: context.colors.barBorder)),
-          ),
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: SafeArea(top: false, child: child),
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: context.colors.barBg,
+        border: Border(top: BorderSide(color: context.colors.barBorder)),
       ),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      child: SafeArea(top: false, child: child),
     );
   }
 }

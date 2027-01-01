@@ -66,7 +66,7 @@ import 'package:myt_flutter/core/news/mosque_news.dart';
 import 'package:myt_flutter/shared/providers/mosque_news_provider.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:myt_flutter/theme/app_theme.dart';
-import 'package:myt_flutter/ui/components/island_tab_bar.dart';
+import 'package:myt_flutter/ui/components/app_tab_bar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -203,15 +203,15 @@ void main() {
         GoRoute(
           path: '/',
           builder: (context, _) => tabBar
-              // As AppShell: the island floats over the content.
+              // As AppShell: content flows under the bar.
               ? Scaffold(
                   extendBody: true,
                   body: home(context),
-                  bottomNavigationBar: IslandTabBar(
+                  bottomNavigationBar: AppTabBar(
                     tabs: [
-                      IslandTab(icon: AppIcons.mosque, label: context.l10n.tabPrayer),
-                      IslandTab(icon: AppIcons.calendar, label: context.l10n.tabCommunity),
-                      IslandTab(icon: AppIcons.person, label: context.l10n.tabProfile),
+                      AppTab(icon: AppIcons.mosque, symbol: '', label: context.l10n.tabPrayer),
+                      AppTab(icon: AppIcons.calendar, symbol: '', label: context.l10n.tabCommunity),
+                      AppTab(icon: AppIcons.person, symbol: '', label: context.l10n.tabProfile),
                     ],
                     index: 0,
                     onSelect: (_) {},
@@ -536,9 +536,9 @@ void main() {
           );
           await tester.pump(const Duration(milliseconds: 400));
           final card = tester.getRect(first);
-          final island = tester.getRect(find.byType(IslandTabBar));
-          // Fully visible: title included, above the floating tab bar.
-          expect(card.bottom, lessThan(island.top + 8), reason: 'card under the tab bar');
+          final bar = tester.getRect(find.byType(AppTabBar));
+          // Fully visible: title included, above the tab bar.
+          expect(card.bottom, lessThan(bar.top + 8), reason: 'card under the tab bar');
           final content = width - 2 * AppSpace.pageGutter;
           if (count == 1) {
             expect(card.width, closeTo(content, 0.5));
@@ -685,11 +685,11 @@ void main() {
       (context) => Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
-          child: IslandTabBar(
+          child: AppTabBar(
             tabs: [
-              IslandTab(icon: AppIcons.mosque, label: context.l10n.tabPrayer),
-              IslandTab(icon: AppIcons.calendar, label: context.l10n.tabCommunity),
-              IslandTab(icon: AppIcons.person, label: context.l10n.tabProfile),
+              AppTab(icon: AppIcons.mosque, symbol: '', label: context.l10n.tabPrayer),
+              AppTab(icon: AppIcons.calendar, symbol: '', label: context.l10n.tabCommunity),
+              AppTab(icon: AppIcons.person, symbol: '', label: context.l10n.tabProfile),
             ],
             index: 1,
             onSelect: (_) {},

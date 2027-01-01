@@ -217,12 +217,7 @@ final class SheetController: UINavigationController, UISheetPresentationControll
   }
 }
 
-/// `green` in lib/theme/app_tokens.dart, light and dark.
-private let appGreen = Color(UIColor { traits in
-  traits.userInterfaceStyle == .dark
-    ? UIColor(red: 78 / 255, green: 207 / 255, blue: 160 / 255, alpha: 1)
-    : UIColor(red: 14 / 255, green: 117 / 255, blue: 80 / 255, alpha: 1)
-})
+private let appGreen = Color(NativeUIBridge.green)
 /// Under white text, in both modes.
 private let buttonGreen = Color(red: 14 / 255, green: 117 / 255, blue: 80 / 255)
 

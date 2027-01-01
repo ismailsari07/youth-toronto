@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabCommunity => 'Community';
 
   @override
+  String get unreadAnnouncements => 'Unread announcements';
+
+  @override
   String get tabProfile => 'Profile';
 
   @override

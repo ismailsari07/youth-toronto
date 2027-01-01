@@ -115,6 +115,12 @@ abstract class AppLocalizations {
   /// **'Community'**
   String get tabCommunity;
 
+  /// No description provided for @unreadAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread announcements'**
+  String get unreadAnnouncements;
+
   /// No description provided for @tabProfile.
   ///
   /// In en, this message translates to:

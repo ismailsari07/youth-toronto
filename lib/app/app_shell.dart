@@ -7,11 +7,11 @@ import '../shared/providers/content_provider.dart';
 import '../shared/providers/unread_provider.dart';
 import '../theme/app_icon.dart';
 import '../theme/app_tokens.dart';
-import '../ui/components/island_tab_bar.dart';
+import '../ui/components/app_tab_bar.dart';
 
 /// Spec §1 and §5. Three tab roots, each with its own navigation stack, and
-/// the floating island over content that flows beneath it. The Community
-/// tab leaves the island while the panel turns off both events and
+/// the tab bar over content that flows beneath it. The Community
+/// tab leaves the bar while the panel turns off both events and
 /// announcements; the branches themselves never change.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -26,7 +26,7 @@ class AppShell extends ConsumerWidget {
     final showCommunity =
         ref.watch(contentProvider.select((c) => c.showCommunity));
     final l = context.l10n;
-    // The branch behind each island tab.
+    // The branch behind each tab.
     final branches = [0, if (showCommunity) 1, 2];
     final current = navigationShell.currentIndex;
     if (!branches.contains(current)) {
@@ -37,17 +37,29 @@ class AppShell extends ConsumerWidget {
     }
     return Scaffold(
       backgroundColor: context.colors.ground,
-      extendBody: true, // content must flow under the island
+      extendBody: true, // content must flow under the bar
       body: navigationShell,
-      bottomNavigationBar: IslandTabBar(
+      bottomNavigationBar: AppTabBar(
         tabs: [
-          IslandTab(icon: AppIcons.mosque, label: l.tabPrayer),
+          AppTab(
+            icon: AppIcons.mosque,
+            symbol: AppTab.mosqueSymbol,
+            label: l.tabPrayer,
+          ),
           if (showCommunity)
-            IslandTab(icon: AppIcons.calendar, label: l.tabCommunity),
-          IslandTab(icon: AppIcons.person, label: l.tabProfile),
+            AppTab(
+              icon: AppIcons.calendar,
+              symbol: 'calendar',
+              label: l.tabCommunity,
+              badge: unread ? l.unreadAnnouncements : null,
+            ),
+          AppTab(
+            icon: AppIcons.person,
+            symbol: 'person',
+            label: l.tabProfile,
+          ),
         ],
         index: branches.contains(current) ? branches.indexOf(current) : 0,
-        badgeIndex: unread && showCommunity ? 1 : null,
         onSelect: (i) => navigationShell.goBranch(
           branches[i],
           // Tapping the active tab returns to that tab's root.

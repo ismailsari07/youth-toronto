@@ -3,6 +3,7 @@
   "appTitle": "Pape Mosque",
   "tabPrayer": "Prayer",
   "tabCommunity": "Community",
+  "unreadAnnouncements": "Unread announcements",
   "tabProfile": "Profile",
   "prayer": "{prayer, select, fajr{Fajr} sunrise{Sunrise} dhuhr{Dhuhr} asr{Asr} maghrib{Maghrib} isha{Isha} other{{prayer}}}",
   "@prayer": {

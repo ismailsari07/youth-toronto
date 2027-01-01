@@ -60,8 +60,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.pressWash,
     required this.shimmerFrom,
     required this.shimmerTo,
-    required this.islandBg,
-    required this.islandBorder,
     required this.barBg,
     required this.barBorder,
     required this.barrier,
@@ -169,8 +167,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color shimmerTo;
 
   // Frosted bars and overlays
-  final Color islandBg; // 82%
-  final Color islandBorder;
   final Color barBg; // sticky bottom bar
   final Color barBorder;
   final Color barrier; // behind sheets
@@ -294,9 +290,7 @@ class AppColors extends ThemeExtension<AppColors> {
     pressWash: Color(0x0F0F1C17),
     shimmerFrom: Color(0xFFE8EDEB),
     shimmerTo: Color(0xFFF4F7F6),
-    islandBg: Color(0xD1FFFFFF),
-    islandBorder: Color(0xBFFFFFFF),
-    barBg: Color(0xD1FFFFFF),
+    barBg: Color(0xFFFFFFFF),
     barBorder: Color(0x120A3222),
     barrier: Color(0x6B0F1C17),
     unreadDot: Color(0xFFC2453B),
@@ -389,9 +383,7 @@ class AppColors extends ThemeExtension<AppColors> {
     pressWash: Color(0x0FFFFFFF),
     shimmerFrom: Color(0x0FFFFFFF),
     shimmerTo: Color(0x1FFFFFFF),
-    islandBg: Color(0xD1141F1B),
-    islandBorder: Color(0x1AFFFFFF),
-    barBg: Color(0xD1141F1B),
+    barBg: Color(0xFF141F1B),
     barBorder: Color(0x1AFFFFFF),
     barrier: Color(0x99000000),
     unreadDot: Color(0xFFF07A70),
@@ -466,7 +458,6 @@ abstract final class AppRadius {
   static const dateBadgeOnPhoto = 14.0;
   static const segmentOuter = 11.0;
   static const segmentThumb = 9.0;
-  static const island = 32.0;
   static const pill = 999.0;
 }
 
@@ -493,10 +484,6 @@ abstract final class AppSpace {
   // Present in IMPLEMENTATION-SPEC.md §2 (spacing table) but absent from the
   // handoff file; added here so screens don't hardcode it.
   static const sectionHeaderGap = 10.0;
-  static const islandInset = 16.0; // left/right
-  static const islandBottom = 30.0;
-  static const islandHeight = 64.0;
-  static const scrollBottomInset = 96.0; // so the last card clears the island
 }
 
 // --------------------------------------------------------------- SHADOW
@@ -511,7 +498,6 @@ class AppShadows extends ThemeExtension<AppShadows> {
   const AppShadows({
     required this.card,
     required this.hero,
-    required this.island,
     required this.night,
     required this.floatingButton,
     required this.greenButton,
@@ -525,7 +511,6 @@ class AppShadows extends ThemeExtension<AppShadows> {
 
   final List<BoxShadow> card;
   final List<BoxShadow> hero;
-  final List<BoxShadow> island;
   final List<BoxShadow> night;
   final List<BoxShadow> floatingButton;
   final List<BoxShadow> greenButton;
@@ -552,14 +537,6 @@ class AppShadows extends ThemeExtension<AppShadows> {
           offset: Offset(0, 22),
           blurRadius: 46,
           spreadRadius: -14),
-    ],
-    island: [
-      BoxShadow(color: Color(0x120A3222), offset: Offset(0, 2), blurRadius: 6),
-      BoxShadow(
-          color: Color(0x570A3222),
-          offset: Offset(0, 18),
-          blurRadius: 36,
-          spreadRadius: -12),
     ],
     night: [
       BoxShadow(color: Color(0x38080E1A), offset: Offset(0, 2), blurRadius: 6),
@@ -634,13 +611,6 @@ class AppShadows extends ThemeExtension<AppShadows> {
           offset: Offset(0, 18),
           blurRadius: 40,
           spreadRadius: -18),
-    ],
-    island: [
-      BoxShadow(
-          color: Color(0xB3000000),
-          offset: Offset(0, 18),
-          blurRadius: 36,
-          spreadRadius: -12),
     ],
     night: [
       BoxShadow(

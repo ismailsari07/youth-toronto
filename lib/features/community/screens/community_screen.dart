@@ -22,6 +22,7 @@ import '../../../theme/app_tokens.dart';
 import '../../../ui/components/app_controls.dart';
 import '../../../ui/components/announcement_card.dart';
 import '../../../ui/components/app_scaffolding.dart';
+import '../../../ui/components/app_tab_bar.dart';
 import '../../../ui/components/event_card.dart';
 import '../../../ui/components/motion.dart';
 import '../../../ui/components/refreshable.dart';
@@ -96,7 +97,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         AppSpace.pageGutter,
         topInset(context),
         AppSpace.pageGutter,
-        AppSpace.scrollBottomInset,
+        tabBottomInset(context),
       ),
       // The tab's entrance cascade: header, segment, then each card.
       children: [

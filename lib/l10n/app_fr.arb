@@ -3,6 +3,7 @@
   "appTitle": "Mosquée Pape",
   "tabPrayer": "Prière",
   "tabCommunity": "Communauté",
+  "unreadAnnouncements": "Annonces non lues",
   "tabProfile": "Profil",
   "prayer": "{prayer, select, fajr{Fajr} sunrise{Lever du soleil} dhuhr{Dhohr} asr{Asr} maghrib{Maghrib} isha{Icha} other{{prayer}}}",
   "afterPrayer": "{prayer, select, fajr{Après le Fajr} sunrise{Après le lever du soleil} dhuhr{Après le Dhohr} asr{Après l'Asr} maghrib{Après le Maghrib} isha{Après l'Icha} other{Après {prayer}}}",

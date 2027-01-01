@@ -332,7 +332,8 @@ upgrade on purpose; each is its own step:
 Real UIKit/SwiftUI menus, sheets and tab bar. The approved plan, its decisions and each stage's status: `docs/NATIVE-UI.md`.
 On iOS the Appearance and Language rows are menus and every bottom sheet is a native one (`lib/ui/native/`); the Flutter sheets are for
 Android and the fallback, so change both. The tab bar is a `UITabBar` on iOS and Material's on Android (`AppTabBar`); a tab's scroll view
-ends with `tabBottomInset(context)`. Never paint glass or blur in Flutter.
+ends with `tabBottomInset(context)`. `AppSwitch`, `AppSegmented`, `NavButton` and `showAppDatePicker` are UIKit's on iOS too: use them, not
+Material's. Never paint glass or blur in Flutter.
 
 ## Release checklist
 

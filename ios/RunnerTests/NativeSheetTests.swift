@@ -50,6 +50,16 @@ final class NativeSheetTests: XCTestCase {
       ]]],
       "actions": [["id": "submit", "title": "Kaydediliyor", "enabled": false, "busy": true]],
     ]),
+    ("birth", [
+      "title": "Doğum tarihi",
+      "date": ["value": "1990-03-31", "first": "1920-01-01", "last": "2027-01-01", "wheels": true, "locale": "tr"],
+      "actions": [["id": "done", "title": "Bitti"]],
+    ]),
+    ("date", [
+      "title": "Uygun olduğunuz gün",
+      "date": ["value": "2027-01-15", "first": "1900-01-01", "last": "2100-12-31", "wheels": false, "locale": "tr"],
+      "actions": [["id": "done", "title": "Bitti"]],
+    ]),
     ("about", [
       "title": "Uygulama hakkında",
       "sections": [["footer": "Bu kod yalnızca test bildirimi içindir.", "rows": [

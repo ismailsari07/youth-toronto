@@ -376,6 +376,7 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
                                 : AppIcons.bellOff,
                             title: l.prayerNotifications,
                             trailing: AppSwitch(
+                              label: l.prayerNotifications,
                               value: settings.active,
                               onChanged: ready ? _setEnabled : null,
                             ),
@@ -407,6 +408,7 @@ class _RemindersSheetState extends ConsumerState<_RemindersSheet> {
                               icon: AppIcons.forPrayer(p),
                               title: prayerLabel(l, p),
                               trailing: AppSwitch(
+                                label: prayerLabel(l, p),
                                 value: settings.prayers.contains(p),
                                 onChanged: ready && !off
                                     ? (on) => _settings.setPrayer(p, on)

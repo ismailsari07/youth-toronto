@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/registration/registration_form.dart';
 import '../../l10n/l10n.dart';
+import '../../shared/app_date_picker.dart';
 import '../../shared/formatters.dart';
 import '../../theme/app_icon.dart';
 import '../../theme/app_theme.dart';
@@ -378,11 +379,12 @@ class QuestionField extends StatelessWidget {
           error: hasError,
           onTap: () async {
             final now = DateTime.now();
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: day ?? DateTime(now.year, now.month, now.day),
-              firstDate: DateTime(1900),
-              lastDate: DateTime(2100, 12, 31),
+            final picked = await showAppDatePicker(
+              context,
+              title: pickLabel(q.label, lang),
+              initial: day ?? DateTime(now.year, now.month, now.day),
+              first: DateTime(1900),
+              last: DateTime(2100, 12, 31),
             );
             if (picked != null) onChanged(isoDate(picked));
           },

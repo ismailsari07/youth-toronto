@@ -17,8 +17,10 @@
 		A7E0000000000000000000B4 /* NativeMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F4 /* NativeMenuTests.swift */; };
 		A7E0000000000000000000B5 /* NativeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F5 /* NativeSheet.swift */; };
 		A7E0000000000000000000B7 /* TabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F7 /* TabBarView.swift */; };
+		A7E0000000000000000000B9 /* ControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F9 /* ControlView.swift */; };
 		A7E0000000000000000000B6 /* NativeSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F6 /* NativeSheetTests.swift */; };
 		A7E0000000000000000000B8 /* NativeTabBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000F8 /* NativeTabBarTests.swift */; };
+		A7E0000000000000000000BA /* NativeControlTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E0000000000000000000FA /* NativeControlTests.swift */; };
 		3589C670B0385353A1D129C2 /* SiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF28901EAF3D68D3C434D5C /* SiriIntents.swift */; };
 		ACCEC10BB931233B181E62D4 /* PapeShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C68FC8CAE8B03238EA8A05 /* PapeShortcuts.swift */; };
 		7923AF0F88F7E39DD58B9E63 /* SiriLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1542ED2D6D718DC24E415BA4 /* SiriLogicTests.swift */; };
@@ -91,8 +93,10 @@
 		A7E0000000000000000000F4 /* NativeMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeMenuTests.swift; sourceTree = "<group>"; };
 		A7E0000000000000000000F5 /* NativeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSheet.swift; sourceTree = "<group>"; };
 		A7E0000000000000000000F7 /* TabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarView.swift; sourceTree = "<group>"; };
+		A7E0000000000000000000F9 /* ControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlView.swift; sourceTree = "<group>"; };
 		A7E0000000000000000000F6 /* NativeSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSheetTests.swift; sourceTree = "<group>"; };
 		A7E0000000000000000000F8 /* NativeTabBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabBarTests.swift; sourceTree = "<group>"; };
+		A7E0000000000000000000FA /* NativeControlTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeControlTests.swift; sourceTree = "<group>"; };
 		BBF28901EAF3D68D3C434D5C /* SiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriIntents.swift; sourceTree = "<group>"; };
 		04C68FC8CAE8B03238EA8A05 /* PapeShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PapeShortcuts.swift; sourceTree = "<group>"; };
 		1542ED2D6D718DC24E415BA4 /* SiriLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriLogicTests.swift; sourceTree = "<group>"; };
@@ -157,6 +161,7 @@
 				A7E0000000000000000000F3 /* NativeUIBridge.swift */,
 				A7E0000000000000000000F5 /* NativeSheet.swift */,
 				A7E0000000000000000000F7 /* TabBarView.swift */,
+				A7E0000000000000000000F9 /* ControlView.swift */,
 			);
 			path = NativeUI;
 			sourceTree = "<group>";
@@ -194,6 +199,7 @@
 				A7E0000000000000000000F4 /* NativeMenuTests.swift */,
 				A7E0000000000000000000F6 /* NativeSheetTests.swift */,
 				A7E0000000000000000000F8 /* NativeTabBarTests.swift */,
+				A7E0000000000000000000FA /* NativeControlTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -443,6 +449,7 @@
 				A7E0000000000000000000B4 /* NativeMenuTests.swift in Sources */,
 				A7E0000000000000000000B6 /* NativeSheetTests.swift in Sources */,
 				A7E0000000000000000000B8 /* NativeTabBarTests.swift in Sources */,
+				A7E0000000000000000000BA /* NativeControlTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -460,6 +467,7 @@
 				A7E0000000000000000000B3 /* NativeUIBridge.swift in Sources */,
 				A7E0000000000000000000B5 /* NativeSheet.swift in Sources */,
 				A7E0000000000000000000B7 /* TabBarView.swift in Sources */,
+				A7E0000000000000000000B9 /* ControlView.swift in Sources */,
 				3589C670B0385353A1D129C2 /* SiriIntents.swift in Sources */,
 				ACCEC10BB931233B181E62D4 /* PapeShortcuts.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

@@ -1,3 +1,4 @@
+import Flutter
 import XCTest
 
 @testable import Runner
@@ -64,6 +65,7 @@ final class NativeTabBarTests: XCTestCase {
     for item in try XCTUnwrap(host.bar.items) {
       host.bar.selectedItem = item
       host.tabBar(host.bar, didSelect: item)
+      closeSheets(window)
       for (name, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark)] {
         window.overrideUserInterfaceStyle = style
         try await Task.sleep(nanoseconds: 1_500_000_000)
@@ -72,8 +74,24 @@ final class NativeTabBarTests: XCTestCase {
       // Flutter agreed: otherwise it would have put the bar back.
       XCTAssertEqual(host.bar.selectedItem?.tag, item.tag)
     }
+    // Pushed pages, with the back button and the switches on them.
+    let flutter = try XCTUnwrap(window.rootViewController as? FlutterViewController)
+    for (page, route) in [("monthly", "/prayer/monthly"), ("settings", "/profile/settings"), ("signup", "/profile/sign-up")] {
+      flutter.engine.navigationChannel.invokeMethod("pushRouteInformation", arguments: ["location": route])
+      closeSheets(window)
+      for (name, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark)] {
+        window.overrideUserInterfaceStyle = style
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        try save(window, "page-\(page)-\(name)")
+      }
+    }
+    flutter.engine.navigationChannel.invokeMethod("pushRouteInformation", arguments: ["location": "/prayer"])
     window.overrideUserInterfaceStyle = before
-    if let first = host.bar.items?.first { host.tabBar(host.bar, didSelect: first) }
+  }
+
+  /// The app may ask about notifications meanwhile.
+  private func closeSheets(_ window: UIWindow) {
+    window.rootViewController?.presentedViewController?.dismiss(animated: false)
   }
 
   private func save(_ window: UIWindow, _ name: String) throws {

@@ -7,6 +7,7 @@ import UIKit
 final class NativeUIBridge {
   static let menuButtonType = "ca.papemosque.app/menu_button"
   static let tabBarType = "ca.papemosque.app/tab_bar"
+  static let controlType = "ca.papemosque.app/control"
 
   /// `green` in lib/theme/app_tokens.dart, light and dark.
   static let green = UIColor { traits in
@@ -25,6 +26,7 @@ final class NativeUIBridge {
     channel = FlutterMethodChannel(name: "ca.papemosque.app/native_ui", binaryMessenger: messenger)
     registrar.register(MenuButtonFactory(messenger: messenger), withId: NativeUIBridge.menuButtonType)
     registrar.register(TabBarFactory(messenger: messenger), withId: NativeUIBridge.tabBarType)
+    registrar.register(ControlFactory(messenger: messenger), withId: NativeUIBridge.controlType)
 
     channel.setMethodCallHandler { [weak self] call, result in
       switch call.method {

@@ -78,6 +78,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           title: l.pushEvents,
                           subtitle: l.pushEventsDetail,
                           trailing: AppSwitch(
+                            label: l.pushEvents,
                             value: push.events,
                             onChanged: (on) =>
                                 ref.read(pushProvider.notifier).setEvents(on),
@@ -89,6 +90,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           title: l.pushAnnouncements,
                           subtitle: l.pushAnnouncementsDetail,
                           trailing: AppSwitch(
+                            label: l.pushAnnouncements,
                             value: push.announcements,
                             onChanged: (on) => ref
                                 .read(pushProvider.notifier)

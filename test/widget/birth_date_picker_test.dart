@@ -50,6 +50,8 @@ void main() {
 
   testWidgets('no future year is offered', (tester) async {
     await tester.pumpWidget(MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () => showBirthDatePicker(context, initial: DateTime(2200)),

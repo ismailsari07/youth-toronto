@@ -11,7 +11,8 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 | 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
 | 1 | One menu: the Appearance row (Profile and Settings) | Accepted by the owner on 2027-01-01 (1.5.0 on TestFlight) |
 | 2 | Sheets, and the Language and form-choice menus | Accepted by the owner on 2027-01-01 (1.5.0 (37) on TestFlight) |
-| 3 | Tab bar | Code ready, TestFlight pending |
+| 3 | Tab bar | On TestFlight (1.5.0 (38)); the owner liked it on 2027-01-01 and asked for stage 4 |
+| 4 | Date picker, switch, segmented control, back button | Code ready, TestFlight pending |
 | - | Dynamic Island | Dropped |
 
 ## Decisions
@@ -59,6 +60,17 @@ Menus, not sheets: Language (`LanguageRow`), and a registration form's long sing
 - **VoiceOver:** three nodes made by Flutter, each opening its tab, because of flutter/flutter#194389.
 - `NativeTabBarTests` opens each tab in the running app and saves pictures: artifacts of `siri-check`.
 
+## Stage 4: date picker and small controls
+
+Added on 2027-01-01 at the owner's request.
+
+- **Date picker:** SwiftUI's `DatePicker` in the native sheet (`showAppDatePicker`): wheels for a date of birth, a calendar for a form's date. In the app's language, Gregorian; days travel as "2027-01-31". "Done" chooses, every other way out changes nothing. Material's on Android and as the fallback.
+- **Switch, segmented control, round button:** `NativeControl` (`lib/ui/native/native_control.dart`, `ControlView.swift`), one platform view each, behind `AppSwitch`, `AppSegmented` and `NavButton`. The view is 12 pt larger than the control all round, as with the tab bar.
+- After each event the control is told the app's value again, so one the app refused goes back.
+- **VoiceOver:** Flutter nodes; `AppSwitch` takes the row's title as its label.
+- **Kept in Flutter:** cards, lists, the monthly table, the moon and the headers, which are the app's own design with no iOS component to use; and pull-to-refresh, which needs a native scroll view.
+- `NativeTabBarTests.testInTheApp` also saves pictures of pushed pages.
+
 ## Risks to check on the phone
 
 - VoiceOver touch exploration doesn't reach a platform view that shares its area with a scrolling list (flutter/flutter#194389, open). Each one gets a labelled `Semantics` node.
@@ -75,3 +87,4 @@ Tested by the owner on an iPhone with iOS 26 or later, through Codemagic and Tes
 - **Stage 1:** icons, a separator and the selected mark; submenu and destructive style on a TestFlight-only test row. Opens 20 times out of 20, press-drag-release selects, the list still scrolls from the row. Light/dark, TR/EN/FR, large text and VoiceOver. If it fails, the plan stops here.
 - **Stage 2:** dragging a sheet closed returns the right result ("Not now" for the push prompt). Donate opens Safari after the sheet closes. The keyboard covers neither field nor button. Siri's donate shortcut opens the same sheet.
 - **Stage 3:** the glass shows live content and its rim isn't cut off. No flicker on page pushes, the Community tab hides and returns, the unread mark shows. Frame times not clearly worse than today. VoiceOver finds all three tabs by swiping and by touch. If performance or VoiceOver fails, it doesn't ship.
+- **Stage 4:** the back button doesn't flicker or come late on a push, and swiping back from the left edge still works. A page scrolls when the finger starts on a switch. The date sheet fits without scrolling; closing it without "Done" changes nothing.

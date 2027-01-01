@@ -7,6 +7,7 @@ import '../../../shared/formatters.dart';
 import '../../../theme/app_icon.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/app_tokens.dart';
+import '../../../ui/components/nav_button.dart';
 import '../../../ui/components/news_photo.dart';
 
 /// A news item: the gallery full width on top (swipe, dots; tap for
@@ -93,6 +94,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 top: top + 8,
                 child: _RoundButton(
                   icon: AppIcons.chevronLeft,
+                  symbol: NavButton.backSymbol,
                   label: MaterialLocalizations.of(context).backButtonTooltip,
                   onTap: () => Navigator.of(context).maybePop(),
                 ),
@@ -102,6 +104,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 top: top + 8,
                 child: _RoundButton(
                   icon: AppIcons.share,
+                  symbol: NavButton.shareSymbol,
                   label: l.newsShare,
                   onTap: _share,
                 ),
@@ -167,18 +170,24 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
 
 /// On a photo, so the same in light and dark.
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.label, required this.onTap});
+  const _RoundButton({
+    required this.icon,
+    required this.symbol,
+    required this.label,
+    required this.onTap,
+  });
 
   final String icon;
+  final String symbol;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
+    return NavButton(
+      symbol: symbol,
       label: label,
-      excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

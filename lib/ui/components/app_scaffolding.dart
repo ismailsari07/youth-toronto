@@ -9,6 +9,7 @@ import 'app_buttons.dart';
 import 'app_card.dart';
 import 'app_controls.dart';
 import 'app_row.dart';
+import 'nav_button.dart';
 
 /// Spec §4.7. The gradient card at the top of each tab root. It always carries
 /// live content in [row] — a green band with only a title is decoration.
@@ -121,7 +122,7 @@ class HeroRow extends StatelessWidget {
   }
 }
 
-/// Spec §4.8. Every pushed screen: light ground, round white back button,
+/// Spec §4.8. Every pushed screen: light ground, round back button,
 /// eyebrow, large title, optional subtitle.
 class PlainNavBar extends StatelessWidget {
   const PlainNavBar({
@@ -140,6 +141,7 @@ class PlainNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sub = subtitle;
+    final back = onBack ?? () => Navigator.of(context).maybePop();
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpace.pageGutter,
@@ -152,13 +154,18 @@ class PlainNavBar extends StatelessWidget {
         children: [
           Transform.translate(
             offset: const Offset(-4, 0),
-            child: CircleIconButton(
-              icon: AppIcons.chevronLeft,
-              size: 44,
-              iconSize: 20,
-              bordered: false,
-              shadow: context.shadows.floatingButton,
-              onTap: onBack ?? () => Navigator.of(context).maybePop(),
+            child: NavButton(
+              symbol: NavButton.backSymbol,
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              onTap: back,
+              child: CircleIconButton(
+                icon: AppIcons.chevronLeft,
+                size: NavButton.size,
+                iconSize: 20,
+                bordered: false,
+                shadow: context.shadows.floatingButton,
+                onTap: back,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -250,7 +257,11 @@ class EmptyStateCard extends StatelessWidget {
             title: context.l10n.notifyMe,
             titleStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)
                 .c(context.colors.ink),
-            trailing: AppSwitch(value: notifyValue, onChanged: onNotifyChanged),
+            trailing: AppSwitch(
+              label: context.l10n.notifyMe,
+              value: notifyValue,
+              onChanged: onNotifyChanged,
+            ),
           ),
         ],
       ),

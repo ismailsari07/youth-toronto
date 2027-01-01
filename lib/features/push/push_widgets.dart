@@ -13,6 +13,7 @@ import '../../ui/components/app_card.dart';
 import '../../ui/components/app_controls.dart';
 import '../../ui/components/app_row.dart';
 import '../../ui/components/motion.dart';
+import '../../ui/native/native_ui.dart';
 
 /// Above the switches in Settings while iOS has notifications off for the
 /// app: what's wrong and the way to fix it.
@@ -124,10 +125,7 @@ class EventNotifyCard extends ConsumerWidget {
         title: l.eventNotify,
         subtitle: l.eventNotifyEventsOff,
         subtitleStyle: warn,
-        trailing: Opacity(
-          opacity: 0.45,
-          child: AppSwitch(value: enabled),
-        ),
+        trailing: _locked(l.eventNotify, enabled),
         onTap: () => context.push('/profile/settings'),
       );
     } else if (locked) {
@@ -135,7 +133,7 @@ class EventNotifyCard extends ConsumerWidget {
         icon: AppIcons.bell,
         title: l.eventNotify,
         subtitle: l.regNotifyLocked,
-        trailing: const Opacity(opacity: 0.45, child: AppSwitch(value: true)),
+        trailing: _locked(l.eventNotify, true),
       );
     } else {
       row = AppListRow(
@@ -143,6 +141,7 @@ class EventNotifyCard extends ConsumerWidget {
         title: l.eventNotify,
         subtitle: enabled ? l.eventNotifyOn : l.eventNotifyOff,
         trailing: AppSwitch(
+          label: l.eventNotify,
           value: enabled,
           onChanged: (on) async {
             final messenger = ScaffoldMessenger.of(context);
@@ -161,5 +160,11 @@ class EventNotifyCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: AppSpace.cardGap),
       child: GroupedRows(rows: [row]),
     );
+  }
+
+  /// A switch that can't move. iOS dims its own.
+  Widget _locked(String label, bool on) {
+    final toggle = AppSwitch(label: label, value: on);
+    return NativeUi.supported ? toggle : Opacity(opacity: 0.45, child: toggle);
   }
 }

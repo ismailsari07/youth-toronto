@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/registration/registration_form.dart' show isoDate;
 import 'native_ui.dart';
 
 /// One row of a native sheet. Icons are SF Symbol names; ids come back in
@@ -110,11 +111,41 @@ class SheetAction {
   final bool busy;
 }
 
-/// Everything a sheet shows: sections of rows, or with none a question
+/// A day to pick. Sends `date` with "2027-01-31" on every change.
+class SheetDate {
+  const SheetDate({
+    required this.value,
+    required this.first,
+    required this.last,
+    this.wheels = false,
+    required this.locale,
+  });
+
+  final DateTime value;
+  final DateTime first;
+  final DateTime last;
+
+  /// Day, month and year wheels instead of a month's calendar.
+  final bool wheels;
+
+  /// The app's language, which can differ from the phone's.
+  final String locale;
+
+  Map<String, Object?> _toMap() => {
+        'value': isoDate(value),
+        'first': isoDate(first),
+        'last': isoDate(last),
+        'wheels': wheels,
+        'locale': locale,
+      };
+}
+
+/// Everything a sheet shows: a [date], sections of rows, or with none a question
 /// ([icon], [heading], [message]).
 class SheetSpec {
   const SheetSpec({
     this.title = '',
+    this.date,
     this.icon,
     this.heading,
     this.message,
@@ -127,6 +158,7 @@ class SheetSpec {
   });
 
   final String title;
+  final SheetDate? date;
   final String? icon;
   final String? heading;
   final String? message;
@@ -143,6 +175,7 @@ class SheetSpec {
 
   Map<String, Object?> toMap() => {
         'title': title,
+        'date': date?._toMap(),
         'icon': icon,
         'heading': heading,
         'message': message,

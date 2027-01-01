@@ -49,7 +49,46 @@ struct SheetSpec {
     let busy: Bool
   }
 
+  /// A day to pick, in the sheet's middle. Days travel as "2027-01-31" and are
+  /// midnight UTC here, so no time zone can move them.
+  struct DateField {
+    let value: Date
+    let range: ClosedRange<Date>
+    let wheels: Bool
+    let locale: String
+
+    static let calendar: Calendar = {
+      var calendar = Calendar(identifier: .gregorian)
+      calendar.timeZone = TimeZone(identifier: "UTC")!
+      return calendar
+    }()
+
+    private static let format: DateFormatter = {
+      let format = DateFormatter()
+      format.calendar = calendar
+      format.timeZone = calendar.timeZone
+      format.locale = Locale(identifier: "en_US_POSIX")
+      format.dateFormat = "yyyy-MM-dd"
+      return format
+    }()
+
+    static func text(_ day: Date) -> String { format.string(from: day) }
+
+    init?(_ value: Any?) {
+      guard let map = value as? [String: Any] else { return nil }
+      let days = ["value", "first", "last"].compactMap { key in
+        (map[key] as? String).flatMap { DateField.format.date(from: $0) }
+      }
+      guard days.count == 3, days[1] <= days[2] else { return nil }
+      self.value = days[0]
+      range = days[1]...days[2]
+      wheels = map["wheels"] as? Bool ?? false
+      locale = map["locale"] as? String ?? "en"
+    }
+  }
+
   let title: String
+  let date: DateField?
   /// Icon, title and text in the middle, for a question.
   let icon: String?
   let heading: String?
@@ -66,6 +105,7 @@ struct SheetSpec {
   init?(_ value: Any?) {
     guard let map = value as? [String: Any], let title = map["title"] as? String else { return nil }
     self.title = title
+    date = DateField(map["date"])
     icon = map["icon"] as? String
     heading = map["heading"] as? String
     message = map["message"] as? String
@@ -185,7 +225,18 @@ final class SheetController: UINavigationController, UISheetPresentationControll
 
     sheet.modalPresentationStyle = .pageSheet
     if let presentation = sheet.sheetPresentationController {
-      presentation.detents = [.medium(), .large()]
+      if let date = spec.date {
+        // As high as the picker: the calendar doesn't fit half a small phone.
+        if #available(iOS 16.0, *) {
+          presentation.detents = [.custom { context in
+            min(date.wheels ? 380 : 500, context.maximumDetentValue)
+          }]
+        } else {
+          presentation.detents = [date.wheels ? .medium() : .large()]
+        }
+      } else {
+        presentation.detents = [.medium(), .large()]
+      }
       presentation.prefersGrabberVisible = true
       presentation.delegate = sheet
       if spec.tall { presentation.selectedDetentIdentifier = .large }
@@ -232,7 +283,9 @@ struct SheetView: View {
 
   @ViewBuilder
   private var content: some View {
-    if model.spec.sections.isEmpty {
+    if let date = model.spec.date {
+      SheetDateView(date: date, model: model)
+    } else if model.spec.sections.isEmpty {
       question
     } else if #available(iOS 26.0, *) {
       // Glass shows through at half height. At full height iOS makes the sheet
@@ -328,6 +381,49 @@ struct SheetView: View {
       base
         .buttonStyle(.borderedProminent)
         .tint(action.style == "destructive" ? .red : buttonGreen)
+    }
+  }
+}
+
+/// iOS's date picker, in the app's language.
+struct SheetDateView: View {
+  let date: SheetSpec.DateField
+  let model: SheetModel
+  @State private var day: Date
+
+  init(date: SheetSpec.DateField, model: SheetModel) {
+    self.date = date
+    self.model = model
+    _day = State(initialValue: date.value)
+  }
+
+  var body: some View {
+    ScrollView {
+      picker
+        .labelsHidden()
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
+    }
+    .environment(\.locale, Locale(identifier: date.locale))
+    .environment(\.calendar, calendar)
+    .environment(\.timeZone, SheetSpec.DateField.calendar.timeZone)
+    .onChange(of: day) { model.send("date", SheetSpec.DateField.text($0)) }
+  }
+
+  /// With the language's first day of the week.
+  private var calendar: Calendar {
+    var calendar = SheetSpec.DateField.calendar
+    calendar.locale = Locale(identifier: date.locale)
+    return calendar
+  }
+
+  @ViewBuilder
+  private var picker: some View {
+    let picker = DatePicker("", selection: $day, in: date.range, displayedComponents: .date)
+    if date.wheels {
+      picker.datePickerStyle(.wheel)
+    } else {
+      picker.datePickerStyle(.graphical)
     }
   }
 }

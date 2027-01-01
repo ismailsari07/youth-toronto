@@ -6,18 +6,52 @@ import '../../theme/app_icon.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
+import '../native/native_control.dart';
+import '../native/native_ui.dart';
 
-/// Spec §4.4. iOS geometry drawn to the design's numbers rather than
-/// Material's, so it matches the canvas exactly: track 51×31, knob 27 inset 2,
-/// 22 of travel. Wrapped in a 51×44 hit area.
+/// Spec §4.4. UISwitch on iOS. Elsewhere drawn to the design's numbers: track
+/// 51×31, knob 27 inset 2, 22 of travel, in a 51×44 hit area.
 class AppSwitch extends StatelessWidget {
-  const AppSwitch({super.key, required this.value, this.onChanged});
+  const AppSwitch({
+    super.key,
+    required this.label,
+    required this.value,
+    this.onChanged,
+  });
 
+  /// What a screen reader says it switches: the row's title.
+  final String label;
   final bool value;
+
+  /// Null locks it; on iOS it's then dimmed too.
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final change = onChanged;
+    return Semantics(
+      container: true,
+      label: label,
+      toggled: value,
+      enabled: change != null,
+      onTap: change == null ? null : () => change(!value),
+      excludeSemantics: true,
+      child: NativeUi.supported
+          ? SizedBox(
+              // iOS 26's switch; older ones are 51 wide.
+              width: 63,
+              height: 44,
+              child: NativeControl.toggle(
+                on: value,
+                enabled: change != null,
+                onEvent: (on) => change?.call(on! as bool),
+              ),
+            )
+          : _drawn(context),
+    );
+  }
+
+  Widget _drawn(BuildContext context) {
     return GestureDetector(
       onTap: onChanged == null ? null : () => onChanged!(!value),
       behavior: HitTestBehavior.opaque,
@@ -56,7 +90,7 @@ class AppSwitch extends StatelessWidget {
   }
 }
 
-/// Spec §4.5. Full-width track 40 tall, radius 11, white thumb with a shadow.
+/// Spec §4.5. UISegmentedControl on iOS. Elsewhere a full-width track 40 tall, radius 11, white thumb with a shadow.
 class AppSegmented extends StatelessWidget {
   const AppSegmented({
     super.key,
@@ -71,6 +105,40 @@ class AppSegmented extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!NativeUi.supported) return _drawn(context);
+    return SizedBox(
+      height: 40,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          NativeControl.segmented(
+            labels: labels,
+            index: index,
+            onEvent: (i) => onChanged(i! as int),
+          ),
+          // VoiceOver's segments (flutter/flutter#194389).
+          Row(
+            children: [
+              for (final (i, label) in labels.indexed)
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    selected: i == index,
+                    label: label,
+                    onTap: () => onChanged(i),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _drawn(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final segmentWidth = (constraints.maxWidth - 4) / labels.length;

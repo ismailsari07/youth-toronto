@@ -46,10 +46,11 @@ final class NativeTabBarTests: XCTestCase {
   /// The real one: a tap goes to Flutter, which opens the tab. Saves pictures.
   func testInTheApp() async throws {
     var found: TabBarHost?
-    for _ in 0..<150 where found == nil {
+    for _ in 0..<90 where found == nil {
       found = windows().lazy.compactMap { self.host(in: $0) }.first
-      if found == nil { try await Task.sleep(nanoseconds: 200_000_000) }
+      if found == nil { try await Task.sleep(nanoseconds: 1_000_000_000) }
     }
+    if found == nil, let window = windows().first { try save(window, "tab-missing") }
     let host = try XCTUnwrap(found, "the app shows no tab bar")
     let window = try XCTUnwrap(host.window)
     try await Task.sleep(nanoseconds: 3_000_000_000)
@@ -66,18 +67,22 @@ final class NativeTabBarTests: XCTestCase {
       for (name, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark)] {
         window.overrideUserInterfaceStyle = style
         try await Task.sleep(nanoseconds: 1_500_000_000)
-        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-          window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-        }
-        let folder = URL(fileURLWithPath: "/tmp/native-ui")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try XCTUnwrap(image.pngData()).write(to: folder.appendingPathComponent("tab\(item.tag)-\(name).png"))
+        try save(window, "tab\(item.tag)-\(name)")
       }
       // Flutter agreed: otherwise it would have put the bar back.
       XCTAssertEqual(host.bar.selectedItem?.tag, item.tag)
     }
     window.overrideUserInterfaceStyle = before
     if let first = host.bar.items?.first { host.tabBar(host.bar, didSelect: first) }
+  }
+
+  private func save(_ window: UIWindow, _ name: String) throws {
+    let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    }
+    let folder = URL(fileURLWithPath: "/tmp/native-ui")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try XCTUnwrap(image.pngData()).write(to: folder.appendingPathComponent("\(name).png"))
   }
 
   private func windows() -> [UIWindow] {

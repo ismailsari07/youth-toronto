@@ -59,7 +59,12 @@ workflows:
                           raise SystemExit
           ")
           echo "Testing on $device"
+          # One simulator, already started: in parallel clones the app can sit on
+          # its launch screen for the whole run, and the tests need it open.
+          xcrun simctl boot "$device" 2>/dev/null || true
+          xcrun simctl bootstatus "$device" -b >/dev/null
           xcodebuild test \
+            -parallel-testing-enabled NO \
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
             -destination "id=$device" \

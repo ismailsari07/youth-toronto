@@ -135,11 +135,13 @@ final class SheetReply {
 @MainActor
 final class SheetModel: ObservableObject {
   @Published var spec: SheetSpec
+  @Published var fullHeight: Bool
   /// An id, and a value where there is one: a switch's Bool, a field's text.
   let send: (String, Any?) -> Void
 
   init(spec: SheetSpec, send: @escaping (String, Any?) -> Void) {
     self.spec = spec
+    fullHeight = spec.tall
     self.send = send
   }
 
@@ -156,7 +158,7 @@ final class SheetModel: ObservableObject {
 
 /// The sheet itself. UIKit gives it its grabber, heights, drag to dismiss and,
 /// on iOS 26, its glass.
-final class SheetController: UINavigationController {
+final class SheetController: UINavigationController, UISheetPresentationControllerDelegate {
   private var reply: SheetReply?
   private var model: SheetModel?
 
@@ -185,10 +187,17 @@ final class SheetController: UINavigationController {
     if let presentation = sheet.sheetPresentationController {
       presentation.detents = [.medium(), .large()]
       presentation.prefersGrabberVisible = true
+      presentation.delegate = sheet
       if spec.tall { presentation.selectedDetentIdentifier = .large }
     }
     sheet.update(spec)
     return sheet
+  }
+
+  func sheetPresentationControllerDidChangeSelectedDetentIdentifier(
+    _ presentation: UISheetPresentationController
+  ) {
+    model?.fullHeight = presentation.selectedDetentIdentifier == .large
   }
 
   func update(_ spec: SheetSpec) {
@@ -222,8 +231,8 @@ struct SheetView: View {
 
   var body: some View {
     content
-      .tint(appGreen)
       .safeAreaInset(edge: .bottom) { actions }
+      .tint(appGreen)
   }
 
   @ViewBuilder
@@ -231,7 +240,9 @@ struct SheetView: View {
     if model.spec.sections.isEmpty {
       question
     } else if #available(iOS 26.0, *) {
-      list.scrollContentBackground(.hidden)
+      // Glass shows through at half height. At full height iOS makes the sheet
+      // plain white, where the list's white cards need their grey ground.
+      list.scrollContentBackground(model.fullHeight ? .visible : .hidden)
     } else {
       list
     }

@@ -158,8 +158,12 @@ final class NativeSheetTests: XCTestCase {
   }
 
   func testPictures() async throws {
-    for sample in samples {
-      let (sheet, root, gone) = try await present(try spec(sample.name))
+    // Donate pulled up to full height, too.
+    var tall = samples[0]
+    tall.name = "donate-full"
+    tall.spec["tall"] = true
+    for sample in samples + [tall] {
+      let (sheet, root, gone) = try await present(try XCTUnwrap(SheetSpec(sample.spec)))
       let window = try XCTUnwrap(root.view.window)
       let before = window.overrideUserInterfaceStyle
       for (name, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark)] {

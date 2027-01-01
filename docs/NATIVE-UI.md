@@ -9,7 +9,7 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 | Stage | What | Status |
 |---|---|---|
 | 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
-| 1 | One menu: the Appearance row in Settings | `siri-check` passed; TestFlight pending |
+| 1 | One menu: the Appearance row (Profile and Settings) | `siri-check` passed; TestFlight pending |
 | 2 | Sheets | Not started |
 | 3 | Tab bar | Not started |
 | - | Dynamic Island | Dropped |
@@ -35,8 +35,8 @@ Swift in `ios/Runner/NativeUI/`, Dart in `lib/ui/native/`, tests in `test/native
 - **Touches:** Flutter's default `eager` policy plus a 150 ms hold, which is what `UIScrollView` does. A finger that moves at once scrolls the list; one that lifts or rests goes to the button, still down, so press-slide-release works.
 - **VoiceOver:** one Flutter node with label and value and no tap action. VoiceOver then taps the screen there, which opens the menu.
 - **Appearance:** the in-app choice is set on the app's window (`NativeUi.setAppearance`), so it also reaches the keyboard and system sheets.
-- **Only in Settings.** Profile's Appearance row keeps the sheet until stage 3, because it scrolls under the blurred tab bar.
-- **Test rows** "Menü testi A" (`eager`) and "B" (`doNotBlockGesture`) in Settings, on TestFlight and debug only. Remove `native_menu_test_rows.dart` once the stage is accepted.
+- **Where:** the Appearance row on Profile and in Settings (Settings opens only when signed in). On Profile the row scrolls under the blurred tab bar, which stays Flutter's until stage 3: check there that the value blurs cleanly.
+- **Test rows** "Menü testi A" (`eager`) and "B" (`doNotBlockGesture`) on Profile, on TestFlight and debug only. Remove `native_menu_test_rows.dart` once the stage is accepted.
 
 ## Risks to check on the phone
 

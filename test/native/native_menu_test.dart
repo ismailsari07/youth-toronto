@@ -88,7 +88,7 @@ void main() {
             child: Scaffold(
               body: ListView(
                 children: const [
-                  AppearanceRow(nativeMenu: true),
+                  AppearanceRow(),
                   SizedBox(height: 2000),
                 ],
               ),

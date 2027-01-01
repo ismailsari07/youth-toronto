@@ -14,24 +14,16 @@ import '../../../ui/native/native_ui.dart';
 /// The Appearance row, on Profile and in Settings. Trailing text is the
 /// member's choice: System, Light or Dark.
 class AppearanceRow extends ConsumerWidget {
-  const AppearanceRow({
-    super.key,
-    this.divided = false,
-    this.nativeMenu = false,
-  });
+  const AppearanceRow({super.key, this.divided = false});
 
   final bool divided;
-
-  /// On iOS, open UIKit's own menu instead of the sheet. Settings only for
-  /// now: Profile's row sits under the blurred tab bar until that is native
-  /// too (docs/NATIVE-UI.md).
-  final bool nativeMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final mode = ref.watch(themeModeProvider);
-    if (nativeMenu && NativeUi.supported) {
+    // iOS: UIKit's own menu instead of the sheet (docs/NATIVE-UI.md).
+    if (NativeUi.supported) {
       NativeMenuItem item(ThemeMode m, String icon, {String? subtitle}) =>
           NativeMenuItem(
             id: m.name,

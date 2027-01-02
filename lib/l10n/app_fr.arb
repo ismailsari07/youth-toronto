@@ -21,7 +21,7 @@
   "athanAt": "Adhan {time}",
   "iqamahAt": "Iqama {time}",
   "prayerNow": "{prayer} · maintenant",
-  "monthlyTimes": "Horaires du mois",
+  "monthlyTimes": "Horaires de prière du mois",
   "monthlyJumuahAt": "Joumou'a {time}",
   "monthlyMissingDay": "Aucun horaire ce jour",
   "monthlyLastDay": "Dernier jour publié : {date}",

@@ -105,10 +105,7 @@ class _PrayerHomeScreenState extends ConsumerState<PrayerHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SectionHeader(
-                title: l.todayAtTheMosque,
-                trailingText: l.athanIqamah,
-              ),
+              SectionHeader(title: l.todayAtTheMosque),
               const SizedBox(height: AppSpace.sectionHeaderGap),
               // Shimmer rows, the real rows and the failure card cross-fade,
               // and the card eases to its new height.

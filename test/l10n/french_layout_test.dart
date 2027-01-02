@@ -557,9 +557,9 @@ void main() {
   // The monthly table and the reminders are their own untitled card under
   // today's times, not rows of it (1.4.0).
   for (final (lang, monthly, reminders) in const [
-    ('fr', 'Horaires du mois', 'Notifications de prière'),
-    ('tr', 'Aylık vakitler', 'Namaz bildirimleri'),
-    ('en', 'Monthly times', 'Prayer notifications'),
+    ('fr', 'Horaires de prière du mois', 'Notifications de prière'),
+    ('tr', 'Aylık namaz vakitleri', 'Namaz bildirimleri'),
+    ('en', 'Monthly prayer times', 'Prayer notifications'),
   ]) {
     testWidgets('prayer home: the links card under the times ($lang)', (tester) {
       return check(
@@ -596,7 +596,7 @@ void main() {
       'prayer_links_open',
       (_) => const PrayerHomeScreen(),
       after: (tester) async {
-        final row = find.text('Horaires du mois');
+        final row = find.text('Horaires de prière du mois');
         await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
         await tester.tap(row);
         for (var i = 0; i < 4; i++) {

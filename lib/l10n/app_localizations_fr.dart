@@ -127,7 +127,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get monthlyTimes => 'Horaires du mois';
+  String get monthlyTimes => 'Horaires de prière du mois';
 
   @override
   String monthlyJumuahAt(String time) {

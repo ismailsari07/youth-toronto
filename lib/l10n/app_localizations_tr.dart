@@ -127,7 +127,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get monthlyTimes => 'Aylık vakitler';
+  String get monthlyTimes => 'Aylık namaz vakitleri';
 
   @override
   String monthlyJumuahAt(String time) {

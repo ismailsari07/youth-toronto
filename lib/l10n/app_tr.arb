@@ -21,7 +21,7 @@
   "athanAt": "Ezan {time}",
   "iqamahAt": "Cemaat {time}",
   "prayerNow": "{prayer} · şimdi",
-  "monthlyTimes": "Aylık vakitler",
+  "monthlyTimes": "Aylık namaz vakitleri",
   "monthlyJumuahAt": "Cuma {time}",
   "monthlyMissingDay": "Bu gün için vakit yok",
   "monthlyLastDay": "Yayınlanan son gün: {date}",

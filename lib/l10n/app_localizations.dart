@@ -232,7 +232,7 @@ abstract class AppLocalizations {
   /// No description provided for @monthlyTimes.
   ///
   /// In en, this message translates to:
-  /// **'Monthly times'**
+  /// **'Monthly prayer times'**
   String get monthlyTimes;
 
   /// Friday's row in the monthly table. Short: it shares a narrow column with the date.

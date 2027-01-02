@@ -209,7 +209,7 @@ rolling ~30-day window, one validated row per Toronto date. Code: `lib/core/remi
 ## Monthly times (since 1.4.0)
 
 `/prayer/monthly` (`monthly_times_screen.dart`), from Prayer's untitled links card under today's times (1.4.0: "Aylık
-vakitler" and "Namaz bildirimleri", which opens the reminders sheet; the times card holds only the times): every date from today to the last
+namaz vakitleri" and "Namaz bildirimleri", which opens the reminders sheet; the times card holds only the times): every date from today to the last
 `prayer_cache` row, athan over iqamah, Toronto dates. `monthDays` uses `scheduleDays`' rule, so a date without its own valid
 row is listed as missing and nothing is filled or listed past the last row; an unreadable time is a dash, never its raw text.
 Today is green, Fridays gold with the Jumu'ah time in the date column, which stays in view while the prayers scroll sideways.

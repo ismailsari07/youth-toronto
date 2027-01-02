@@ -11,8 +11,8 @@ Approved by the owner on 2026-12-31. One stage at a time: each gets its own Test
 | 0 | Flutter 3.50.4 and Xcode 27.2, no UI change | Accepted on 2026-12-31 (1.5.0 on TestFlight) |
 | 1 | One menu: the Appearance row (Profile and Settings) | Accepted by the owner on 2027-01-01 (1.5.0 on TestFlight) |
 | 2 | Sheets, and the Language and form-choice menus | Accepted by the owner on 2027-01-01 (1.5.0 (37) on TestFlight) |
-| 3 | Tab bar | On TestFlight (1.5.0 (38)); the owner liked it on 2027-01-01 and asked for stage 4 |
-| 4 | Date picker, switch, segmented control, back button | Code ready, TestFlight pending |
+| 3 | Tab bar | Liked by the owner on 2027-01-01 (1.5.0 (38) on TestFlight); VoiceOver and smoothness not confirmed yet |
+| 4 | Date picker, switch, segmented control, back button | On TestFlight since 2027-01-01 (1.5.0 (39)); waiting for the owner's phone test |
 | - | Dynamic Island | Dropped |
 
 ## Decisions

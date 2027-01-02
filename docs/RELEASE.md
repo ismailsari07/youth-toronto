@@ -33,7 +33,7 @@ This is the only place the App Intents, SwiftUI and `AppDelegate` code gets comp
 2. Start a build: your branch, workflow **Siri check**.
 3. Switch the app back to Workflow Editor and confirm its settings are intact, including the Xcode version and publishing options. Don't start a release build until you have.
 
-Or start it through Codemagic's API, with no switching: `POST https://api.codemagic.io/builds` with `appId`, `branch` and `workflowId`, which is `siri-check` or the Workflow Editor workflow's id (both from `GET /apps`). The Workflow Editor build also starts while the app is in YAML mode. The API token is a network secret of the Claude cloud environment; it never goes in the repo.
+Or start it through Codemagic's API, with no switching: `POST https://api.codemagic.io/builds` with `appId`, `branch` and `workflowId`, which is `siri-check` or the Workflow Editor workflow's id (both from `GET /apps`). The Workflow Editor build also starts while the app is in YAML mode. The API token is a network secret of the Claude cloud environment; it never goes in the repo. `tool/codemagic.py` starts a build, waits for it and downloads its pictures.
 
 It runs the Flutter tests, a simulator build and the Swift tests. It also checks the built app for the shortcuts, weak-linked `AppIntents`, translations and scene manifest, and launches it on a simulator. `WARNING` in the launch step means the app stayed running but the scene path wasn't confirmed.
 
